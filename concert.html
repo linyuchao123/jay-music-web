@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>近期演唱会 - Jay Chou Music Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <!-- 引入歌曲数据 -->
+    <script src="js/songs-data.js"></script>
+    <style>
+        /* 演唱会页面特有样式 */
+        :root {
+            --primary-red: #e53e3e;
+            --primary-dark: #1a1a1a;
+            --primary-light: #f8f9fa;
+            --accent-gold: #FFD700;
+            --accent-blue: #2196F3;
+            --accent-green: #4CAF50;
+            --accent-purple: #9C27B0;
+            --gradient-red: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            --gradient-gold: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --gradient-purple: linear-gradient(135deg, #9C27B0 0%, #673AB7 100%);
+            --gradient-blue: linear-gradient(135deg, #2196F3 0%, #3F51B5 100%);
+            --shadow: 0 8px 30px rgba(0,0,0,0.12);
+            --shadow-hover: 0 15px 35px rgba(229, 62, 62, 0.15);
+            --shadow-gold: 0 8px 30px rgba(255, 215, 0, 0.2);
+        }
+        
+        /* 页面标题区域 */
+        .concert-header {
+            text-align: center;
+            padding: 4rem 0 3rem;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .concert-header::before {
+            content: '♪ ♫ ♬';
+            position: absolute;
+            font-size: 15rem;
+            opacity: 0.03;
+            color: white;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            z-index: 1;
+        }
+        
+        .concert-header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .concert-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--accent-gold), var(--primary-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            0% {
+                text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            }
+            100% {
+                text-shadow: 0 0 30px rgba(229, 62, 62, 0.5);
+            }
+        }
+        
+        .concert-subtitle {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.8);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        /* 演唱会分类筛选 */
+        .concert-filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 2rem 0 3rem;
+            padding: 0 1rem;
+        }
+        
+        .filter-btn {
+            padding: 0.8rem 1.8rem;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.8);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        .filter-btn:hover {
+            background: rgba(229, 62, 62, 0.2);
+            border-color: var(--primary-red);
+            color: white;
+        }
+        
+        .filter-btn.active {
+            background: var(--gradient-red);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3);
+        }
+        
+        /* 主演唱会场次网格 */
+        .concert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2.5rem;
+            padding: 2rem 0 4rem;
+        }
+        
+        /* 主演唱会卡片 */
+        .concert-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            height: 100%;
+        }
+        
+        .concert-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .concert-card-featured {
+            border: 3px solid var(--accent-gold);
+            box-shadow: var(--shadow-gold);
+        }
+        
+        .concert-card-featured::before {
+            content: '🔥 热门场次';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--gradient-gold);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 3;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+        }
+        
+        .concert-card-soldout::before {
+            content: '⏰ 即将开始';
+            background: var(--gradient-blue);
+        }
+        
+        .concert-card-header {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+        }
+        
+        .concert-card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        
+        .concert-card:hover .concert-card-image {
+            transform: scale(1.1);
+        }
+        
+        .concert-card-date {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .concert-card-date-day {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--accent-gold);
+        }
+        
+        .concert-card-date-month {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        
+        .concert-card-status {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* 演唱会歌曲列表 */
+        .concert-songs-list {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(229, 62, 62, 0.9);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 2;
+        }
+        
+        .concert-songs-list:hover {
+            background: #e53e3e;
+            transform: scale(1.05);
+        }
+        
+        .concert-card-content {
+            padding: 1.8rem;
+        }
+        
+        .concert-card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .concert-card-title i {
+            color: var(--primary-red);
+        }
+        
+        .concert-card-location {
+            color: #666;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        
+        .concert-card-location i {
+            color: var(--primary-red);
+        }
+        
+        .concert-card-description {
+            color: #555;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .concert-card-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f4 100%);
+            border-radius: 12px;
+        }
+        
+        .concert-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #444;
+            font-size: 0.9rem;
+        }
+        
+        .concert-detail-item i {
+            color: var(--primary-red);
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        .concert-card-price {
+            background: linear-gradient(135deg, var(--primary-light), white);
+            padding: 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-red);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .concert-price-range {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 1.2rem;
+        }
+        
+        .concert-price-note {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        
+        .concert-card-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .concert-btn {
+            flex: 1;
+            padding: 0.9rem 1.2rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 2px solid transparent;
+        }
+        
+        .concert-btn-primary {
+            background: var(--gradient-red);
+            color: white;
+        }
+        
+        .concert-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(229, 62, 62, 0.3);
+        }
+        
+        .concert-btn-secondary {
+            background: transparent;
+            color: #666;
+            border-color: #e0e0e0;
+        }
+        
+        .concert-btn-secondary:hover {
+            background: #f9f9f9;
+            color: var(--primary-red);
+            border-color: var(--primary-red);
+        }
+        
+        /* 演唱会统计数据 */
+        .concert-stats {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            padding: 4rem 0;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .concert-stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=2070') center/cover no-repeat;
+            opacity: 0.1;
+        }
+        
+        .concert-stats-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .concert-stats-title {
+            font-size: 2.2rem;
+            margin-bottom: 3rem;
+            color: white;
+        }
+        
+        .concert-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+        
+        .concert-stat-item {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .concert-stat-item:hover {
+            transform: translateY(-8px);
+            background: rgba(255,255,255,0.12);
+            border-color: var(--accent-gold);
+        }
+        
+        .concert-stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-red);
+        }
+        
+        .concert-stat-number {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .concert-stat-label {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        /* 快速购票区域 */
+        .quick-ticket {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 3rem;
+            border-radius: 20px;
+            margin: 3rem 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .quick-ticket-title {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        
+        .quick-ticket-subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        
+        .quick-ticket-form {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .form-select, .form-input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-select:focus, .form-input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+        }
+        
+        .form-submit {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-red);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(229, 62, 62, 0.3);
+        }
+        
+        /* 全局播放器样式 */
+        .global-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            color: white;
+            padding: 12px 0;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.5);
+            z-index: 1000;
+            border-top: 3px solid var(--primary-red);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .global-player.active {
+            transform: translateY(0);
+        }
+        
+        .player__container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            height: 70px;
+        }
+        
+        .player__info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .player__album {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .player__album.playing {
+            animation: albumRotate 10s linear infinite;
+        }
+        
+        @keyframes albumRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .player__song-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .player__song-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 2px;
+            color: white;
+        }
+        
+        .player__song-artist {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .player__controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .player__btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .player__btn:hover {
+            background: rgba(229, 62, 62, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .player__btn--play {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-red);
+        }
+        
+        .player__btn--play:hover {
+            background: var(--gradient-red);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(229, 62, 62, 0.4);
+        }
+        
+        .player__progress {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .player__time {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            font-family: 'Courier New', monospace;
+            min-width: 45px;
+        }
+        
+        .player__progress-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+            transition: height 0.2s ease;
+        }
+        
+        .player__progress-bar:hover {
+            height: 6px;
+        }
+        
+        .player__progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--gradient-red);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .player__progress-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        
+        .player__progress-bar:hover .player__progress-dot {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        
+        .player__volume {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex: 1;
+            min-width: 150px;
+            justify-content: flex-end;
+        }
+        
+        .player__volume-bar {
+            width: 80px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+            transition: height 0.2s ease;
+        }
+        
+        .player__volume-bar:hover {
+            height: 6px;
+        }
+        
+        .player__volume-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            width: 70%;
+        }
+        
+        .player__volume-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .player__volume-bar:hover .player__volume-dot {
+            opacity: 1;
+        }
+        
+        /* Toast动画 */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* 演唱会歌曲弹窗 */
+        .concert-songs-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .concert-songs-modal.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .concert-songs-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .concert-songs-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f9fa, white);
+        }
+        
+        .concert-songs-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.4rem;
+        }
+        
+        .concert-songs-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+        
+        .concert-songs-close:hover {
+            color: var(--primary-red);
+        }
+        
+        .concert-songs-body {
+            padding: 1.5rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .concert-songs-list-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .concert-songs-list-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            background: #f9f9f9;
+        }
+        
+        .concert-songs-list-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .concert-songs-list-table tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        .concert-song-play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: transparent;
+            border: 2px solid #e0e0e0;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .concert-song-play-btn:hover {
+            color: white;
+            background: var(--gradient-red);
+            border-color: var(--primary-red);
+            transform: scale(1.1);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .concert-grid {
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .concert-title {
+                font-size: 2.5rem;
+            }
+            
+            .concert-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 1rem;
+            }
+            
+            .concert-card-header {
+                height: 200px;
+            }
+            
+            .concert-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            
+            .quick-ticket {
+                padding: 2rem 1.5rem;
+            }
+            
+            .concert-card-actions {
+                flex-direction: column;
+            }
+            
+            .concert-songs-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+            
+            /* 播放器响应式 */
+            .player__container {
+                flex-wrap: wrap;
+                height: auto;
+                gap: 1rem;
+                padding: 10px 0;
+            }
+            
+            .player__info,
+            .player__controls,
+            .player__progress,
+            .player__volume {
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+            
+            .player__info {
+                justify-content: flex-start;
+            }
+            
+            .player__volume {
+                justify-content: center;
+            }
+            
+            .global-player {
+                padding: 0;
+            }
+            
+            .global-player.active {
+                height: auto;
+                min-height: 150px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .concert-title {
+                font-size: 2rem;
+            }
+            
+            .concert-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .concert-filters {
+                gap: 0.5rem;
+            }
+            
+            .filter-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            
+            .concert-stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .concert-card-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .concert-songs-list-table {
+                font-size: 0.9rem;
+            }
+            
+            .concert-songs-list-table th,
+            .concert-songs-list-table td {
+                padding: 0.6rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <div class="header__logo">
+                <h1 style="font-family: 'Ma Shan Zheng', cursive;">周杰伦<span> Music Hub</span></h1>
+            </div>
+            <nav class="nav nav--pc">
+                <ul class="nav__list">
+                    <li class="nav__item"><a href="index.html" class="nav__link">首页</a></li>
+                    <li class="nav__item"><a href="list.html" class="nav__link">歌曲列表</a></li>
+                    <li class="nav__item"><a href="collect.html" class="nav__link">我的收藏</a></li>
+                    <li class="nav__item"><a href="about.html" class="nav__link">关于周杰伦</a></li>
+                    <li class="nav__item"><a href="concert.html" class="nav__link nav__link--active">近期演唱会</a></li>
+                </ul>
+            </nav>
+            <div class="header__search">
+                <input type="search" placeholder="搜索歌曲/专辑..." class="search__input" id="searchInput">
+                <button class="search__btn" id="searchBtn"><i class="fa fa-search"></i></button>
+            </div>
+            <button class="nav__hamburger" id="hamburgerBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <nav class="nav nav--mobile" id="mobileNav">
+            <ul class="nav__list">
+                <li class="nav__item"><a href="index.html" class="nav__link">首页</a></li>
+                <li class="nav__item"><a href="list.html" class="nav__link">歌曲列表</a></li>
+                <li class="nav__item"><a href="collect.html" class="nav__link">我的收藏</a></li>
+                <li class="nav__item"><a href="about.html" class="nav__link">关于周杰伦</a></li>
+                <li class="nav__item"><a href="concert.html" class="nav__link nav__link--active">近期演唱会</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main">
+        <!-- 页面标题区域 -->
+        <section class="concert-header">
+            <div class="container concert-header-content">
+                <h1 class="concert-title">嘉年华世界巡回演唱会</h1>
+                <p class="concert-subtitle">一场跨越时空的音乐盛宴，周杰伦带你进入奇幻的音乐世界</p>
+                
+                <div class="concert-filters">
+                    <button class="filter-btn active" data-filter="all">全部场次</button>
+                    <button class="filter-btn" data-filter="featured">热门场次</button>
+                    <button class="filter-btn" data-filter="upcoming">即将开始</button>
+                    <button class="filter-btn" data-filter="soldout">已售罄</button>
+                    <button class="filter-btn" data-filter="2024">2024年度</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- 演唱会网格 -->
+            <div class="concert-grid" id="concertGrid">
+                <!-- 演唱会卡片将通过JS动态生成 -->
+            </div>
+
+            <!-- 演唱会统计数据 -->
+            <section class="concert-stats">
+                <div class="container concert-stats-content">
+                    <h2 class="concert-stats-title">巡回演唱会数据概览</h2>
+                    <div class="concert-stats-grid">
+                        <div class="concert-stat-item">
+                            <div class="concert-stat-number" id="totalConcerts">150+</div>
+                            <div class="concert-stat-label">全球总场次</div>
+                        </div>
+                        <div class="concert-stat-item">
+                            <div class="concert-stat-number" id="totalFans">200万+</div>
+                            <div class="concert-stat-label">累计观众人数</div>
+                        </div>
+                        <div class="concert-stat-item">
+                            <div class="concert-stat-number" id="totalCities">80+</div>
+                            <div class="concert-stat-label">巡演城市</div>
+                        </div>
+                        <div class="concert-stat-item">
+                            <div class="concert-stat-number" id="tourYears">5</div>
+                            <div class="concert-stat-label">巡演持续年数</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 快速购票区域 -->
+            <section class="quick-ticket">
+                <h2 class="quick-ticket-title">快速购票通道</h2>
+                <p class="quick-ticket-subtitle">选择场次和票价，快速预订你的专属座位</p>
+                
+                <div class="quick-ticket-form">
+                    <div class="form-group">
+                        <label class="form-label">选择城市</label>
+                        <select class="form-select" id="citySelect">
+                            <option value="">请选择演唱会城市</option>
+                            <option value="shanghai">上海站</option>
+                            <option value="beijing">北京站</option>
+                            <option value="guangzhou">广州站</option>
+                            <option value="chengdu">成都站</option>
+                            <option value="taipei">台北站</option>
+                            <option value="hongkong">香港站</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">选择票价</label>
+                        <select class="form-select" id="priceSelect">
+                            <option value="">请选择票价区间</option>
+                            <option value="580">¥580 普通区</option>
+                            <option value="880">¥880 看台区</option>
+                            <option value="1280">¥1280 内场区</option>
+                            <option value="1680">¥1680 VIP区</option>
+                            <option value="2580">¥2580 前排VIP</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">购票数量</label>
+                        <input type="number" class="form-input" id="ticketCount" min="1" max="10" value="1">
+                    </div>
+                    
+                    <button class="form-submit" id="quickBookBtn">
+                        <i class="fa fa-ticket"></i> 快速购票
+                    </button>
+                </div>
+            </section>
+        </div>
+        
+        <!-- 演唱会歌曲弹窗 -->
+        <div class="concert-songs-modal" id="concertSongsModal">
+            <div class="concert-songs-content">
+                <div class="concert-songs-header">
+                    <h3 id="modalTitle">演唱会歌曲列表</h3>
+                    <button class="concert-songs-close" id="closeSongsModal">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+                <div class="concert-songs-body">
+                    <table class="concert-songs-list-table" id="songsListTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>歌曲名称</th>
+                                <th>专辑</th>
+                                <th>时长</th>
+                                <th>播放</th>
+                            </tr>
+                        </thead>
+                        <tbody id="songsListBody">
+                            <!-- 歌曲列表将由JS动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="footer__links">
+                    <a href="index.html" class="footer__link">首页</a>
+                    <a href="about.html" class="footer__link">关于周杰伦</a>
+                    <a href="concert.html" class="footer__link">近期演唱会</a>
+                    <a href="#" class="footer__link">票务合作</a>
+                </div>
+                <div class="footer__social">
+                    <a href="#" class="footer__social-icon"><i class="fa fa-weibo"></i></a>
+                    <a href="#" class="footer__social-icon"><i class="fa fa-wechat"></i></a>
+                    <a href="#" class="footer__social-icon"><i class="fa fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p class="footer__text">© 2024 Jay Chou Music Hub | 前端课程项目 | 演唱会信息仅供参考</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 全局播放器 -->
+    <div class="global-player" id="globalPlayer">
+        <div class="container player__container">
+            <!-- 歌曲信息 -->
+            <div class="player__info">
+                <img src="img/placeholder-album.jpg" alt="专辑封面" class="player__album" id="playerAlbum">
+                <div class="player__song-details">
+                    <div class="player__song-name" id="playerSongName">未选择歌曲</div>
+                    <div class="player__song-artist" id="playerSongArtist">周杰伦</div>
+                </div>
+            </div>
+            
+            <!-- 播放控制 -->
+            <div class="player__controls">
+                <button class="player__btn player__btn--prev" id="prevBtn">
+                    <i class="fa fa-step-backward"></i>
+                </button>
+                <button class="player__btn player__btn--play" id="playBtn">
+                    <i class="fa fa-play" id="playIcon"></i>
+                </button>
+                <button class="player__btn player__btn--next" id="nextBtn">
+                    <i class="fa fa-step-forward"></i>
+                </button>
+            </div>
+            
+            <!-- 进度条 -->
+            <div class="player__progress">
+                <span class="player__time" id="currentTime">00:00</span>
+                <div class="player__progress-bar" id="progressBar">
+                    <div class="player__progress-fill" id="progressFill"></div>
+                    <div class="player__progress-dot" id="progressDot"></div>
+                </div>
+                <span class="player__time" id="totalTime">00:00</span>
+            </div>
+            
+            <!-- 音量控制 -->
+            <div class="player__volume">
+                <button class="player__btn player__btn--volume" id="volumeBtn">
+                    <i class="fa fa-volume-up" id="volumeIcon"></i>
+                </button>
+                <div class="player__volume-bar" id="volumeBar">
+                    <div class="player__volume-fill" id="volumeFill"></div>
+                    <div class="player__volume-dot" id="volumeDot"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="globalAudioPlayer" preload="metadata" style="display: none;">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script src="js/main.js"></script>
+    <script>
+        // ========== 页面状态和变量 ==========
+        
+        // 音频播放器状态
+        let currentSong = null;
+        let isPlaying = false;
+        
+        // 演唱会数据
+        const concertsData = [
+            {
+                id: 1,
+                title: "上海站 - 嘉年华",
+                date: "2024-05-20",
+                location: "上海体育场",
+                status: "upcoming",
+                image: "https://images.unsplash.com/photo-1501281667305-0d4ebd5b1e5c?q=80&w=2070",
+                price: "¥580 - ¥2580",
+                details: {
+                    time: "19:30 开场",
+                    capacity: "50000 座位",
+                    duration: "180分钟",
+                    type: "体育场"
+                },
+                featured: true,
+                description: "首场回归，特别版歌单，全新舞台设计，体育场级视听盛宴",
+                tags: ["featured", "2024", "upcoming"],
+                city: "shanghai",
+                songs: ["1", "2", "3", "4", "5"] // 歌曲ID列表
+            },
+            {
+                id: 2,
+                title: "北京站 - 嘉年华",
+                date: "2024-06-15",
+                location: "鸟巢国家体育场",
+                status: "upcoming",
+                image: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?q=80&w=2070",
+                price: "¥680 - ¥2880",
+                details: {
+                    time: "19:00 开场",
+                    capacity: "80000 座位",
+                    duration: "190分钟",
+                    type: "体育场"
+                },
+                featured: true,
+                description: "鸟巢特别场，超大舞台，震撼特效，经典与创新完美结合",
+                tags: ["featured", "2024", "upcoming"],
+                city: "beijing",
+                songs: ["2", "3", "4", "6", "7"]
+            },
+            {
+                id: 3,
+                title: "广州站 - 嘉年华",
+                date: "2024-07-08",
+                location: "广州天河体育中心",
+                status: "upcoming",
+                image: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=2070",
+                price: "¥580 - ¥2380",
+                details: {
+                    time: "20:00 开场",
+                    capacity: "40000 座位",
+                    duration: "175分钟",
+                    type: "体育场"
+                },
+                featured: false,
+                description: "粤语特别环节，经典歌曲联唱，重温青春回忆",
+                tags: ["2024", "upcoming"],
+                city: "guangzhou",
+                songs: ["1", "5", "8", "9", "10"]
+            },
+            {
+                id: 4,
+                title: "成都站 - 嘉年华",
+                date: "2024-08-25",
+                location: "成都凤凰山体育场",
+                status: "soldout",
+                image: "https://images.unsplash.com/photo-1478147427282-58a87a120781?q=80&w=2070",
+                price: "¥580 - ¥2280",
+                details: {
+                    time: "19:30 开场",
+                    capacity: "45000 座位",
+                    duration: "180分钟",
+                    type: "体育场"
+                },
+                featured: false,
+                description: "西南地区特别场，已全面售罄，感谢歌迷的全力支持",
+                tags: ["2024", "soldout"],
+                city: "chengdu",
+                songs: ["3", "4", "6", "11", "12"]
+            },
+            {
+                id: 5,
+                title: "台北站 - 嘉年华",
+                date: "2024-09-30",
+                location: "台北小巨蛋",
+                status: "upcoming",
+                image: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=2070",
+                price: "¥680 - ¥2980",
+                details: {
+                    time: "19:30 开场",
+                    capacity: "15000 座位",
+                    duration: "200分钟",
+                    type: "体育馆"
+                },
+                featured: true,
+                description: "家乡特别场，全新编曲，嘉宾云集，不容错过的音乐盛典",
+                tags: ["featured", "2024", "upcoming"],
+                city: "taipei",
+                songs: ["1", "2", "3", "4", "5", "6", "7"]
+            },
+            {
+                id: 6,
+                title: "香港站 - 嘉年华",
+                date: "2024-11-15",
+                location: "香港红磡体育馆",
+                status: "upcoming",
+                image: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=2070",
+                price: "¥880 - ¥3280",
+                details: {
+                    time: "20:15 开场",
+                    capacity: "12500 座位",
+                    duration: "210分钟",
+                    type: "体育馆"
+                },
+                featured: false,
+                description: "国际特别版，中英文歌曲混搭，国际级制作团队打造",
+                tags: ["2024", "upcoming"],
+                city: "hongkong",
+                songs: ["2", "4", "6", "8", "10"]
+            }
+        ];
+        
+        // 默认歌曲数据
+        const defaultSongs = [
+            {
+                id: "1",
+                name: "七里香",
+                album: "七里香 (2004)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/qilixiang.mp3",
+                duration: "04:39"
+            },
+            {
+                id: "2",
+                name: "晴天",
+                album: "叶惠美 (2003)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/qingtian.mp3",
+                duration: "04:29"
+            },
+            {
+                id: "3",
+                name: "青花瓷",
+                album: "我很忙 (2007)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/qinghuaci.mp3",
+                duration: "03:59"
+            },
+            {
+                id: "4",
+                name: "最伟大的作品",
+                album: "最伟大的作品 (2022)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/zuweidadezuopin.mp3",
+                duration: "04:04"
+            },
+            {
+                id: "5",
+                name: "双截棍",
+                album: "范特西 (2001)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/shuangjiegun.mp3",
+                duration: "03:24"
+            },
+            {
+                id: "6",
+                name: "夜曲",
+                album: "十一月的萧邦 (2005)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/yequ.mp3",
+                duration: "04:19"
+            },
+            {
+                id: "7",
+                name: "告白气球",
+                album: "周杰伦的床边故事 (2016)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/gaobaiqiqiu.mp3",
+                duration: "03:35"
+            },
+            {
+                id: "8",
+                name: "东风破",
+                album: "叶惠美 (2003)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/dongfengpo.mp3",
+                duration: "04:15"
+            },
+            {
+                id: "9",
+                name: "简单爱",
+                album: "范特西 (2001)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/jiandanai.mp3",
+                duration: "04:30"
+            },
+            {
+                id: "10",
+                name: "稻香",
+                album: "魔杰座 (2008)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/daoxiang.mp3",
+                duration: "03:48"
+            },
+            {
+                id: "11",
+                name: "发如雪",
+                album: "十一月的萧邦 (2005)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/faruxue.mp3",
+                duration: "04:52"
+            },
+            {
+                id: "12",
+                name: "不能说的秘密",
+                album: "不能说的秘密电影原声带 (2007)",
+                img: "img/placeholder-album.jpg",
+                artist: "周杰伦",
+                url: "songs/bunengshuodemimi.mp3",
+                duration: "04:27"
+            }
+        ];
+        
+        // DOM元素
+        const concertGrid = document.getElementById('concertGrid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const quickBookBtn = document.getElementById('quickBookBtn');
+        const concertSongsModal = document.getElementById('concertSongsModal');
+        const closeSongsModal = document.getElementById('closeSongsModal');
+        const songsListBody = document.getElementById('songsListBody');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        // 播放器DOM元素
+        const globalPlayer = document.getElementById('globalPlayer');
+        const playerAlbum = document.getElementById('playerAlbum');
+        const playerSongName = document.getElementById('playerSongName');
+        const playerSongArtist = document.getElementById('playerSongArtist');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentTimeElement = document.getElementById('currentTime');
+        const totalTimeElement = document.getElementById('totalTime');
+        const progressFill = document.getElementById('progressFill');
+        const progressBar = document.getElementById('progressBar');
+        const progressDot = document.getElementById('progressDot');
+        const volumeBtn = document.getElementById('volumeBtn');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const volumeBar = document.getElementById('volumeBar');
+        const volumeFill = document.getElementById('volumeFill');
+        const volumeDot = document.getElementById('volumeDot');
+        const audioPlayer = document.getElementById('globalAudioPlayer');
+        
+        // ========== 初始化函数 ==========
+        
+        function init() {
+            // 生成演唱会卡片
+            generateConcertCards();
+            
+            // 绑定事件
+            setupEventListeners();
+            
+            // 初始化音频播放器
+            initAudioPlayer();
+            
+            // 恢复播放状态
+            restorePlaybackState();
+            
+            // 数据统计动画
+            animateStatistics();
+            
+            console.log('演唱会页面初始化完成');
+        }
+        
+        // ========== 音频播放器功能 ==========
+        
+        function initAudioPlayer() {
+            if (!audioPlayer) return;
+            
+            // 设置音频事件监听
+            audioPlayer.addEventListener('timeupdate', updateProgress);
+            audioPlayer.addEventListener('loadedmetadata', updateTotalTime);
+            audioPlayer.addEventListener('ended', playNextSong);
+            audioPlayer.addEventListener('play', onAudioPlay);
+            audioPlayer.addEventListener('pause', onAudioPause);
+            audioPlayer.addEventListener('error', onAudioError);
+            
+            // 绑定播放器控制事件
+            bindPlayerEvents();
+        }
+        
+        // 播放歌曲
+        function playSong(songId) {
+            let song;
+            
+            // 先从全局歌曲数据中查找
+            if (window.songsData) {
+                song = window.songsData.find(s => s.id === songId);
+            }
+            
+            // 如果没找到，从默认歌曲中查找
+            if (!song) {
+                song = defaultSongs.find(s => s.id === songId);
+            }
+            
+            if (!song) {
+                // 如果还没找到，使用第一首默认歌曲
+                song = defaultSongs[0];
+                if (!song) {
+                    showToast('歌曲不存在', 'error');
+                    return;
+                }
+            }
+            
+            if (!audioPlayer) return;
+            
+            // 如果正在播放同一首歌，切换播放状态
+            if (currentSong && currentSong.id === song.id) {
+                if (isPlaying) {
+                    audioPlayer.pause();
+                } else {
+                    audioPlayer.play();
+                }
+                return;
+            }
+            
+            // 播放新歌曲
+            currentSong = song;
+            audioPlayer.src = song.url;
+            audioPlayer.currentTime = 0;
+            
+            // 显示播放器
+            showPlayer();
+            
+            // 更新UI
+            updatePlayerUI(song);
+            
+            // 播放音频
+            audioPlayer.play().then(() => {
+                // 保存播放状态
+                savePlaybackState();
+                
+                showToast(`🎵 正在播放: ${song.name}`, 'success');
+            }).catch(error => {
+                console.error('播放失败:', error);
+                showToast('播放失败，请检查音频文件', 'error');
+            });
+        }
+        
+        // 更新播放器UI
+        function updatePlayerUI(song) {
+            if (playerAlbum) playerAlbum.src = song.img;
+            if (playerSongName) playerSongName.textContent = song.name;
+            if (playerSongArtist) playerSongArtist.textContent = `${song.artist} - ${song.album}`;
+            if (playIcon) playIcon.className = 'fa fa-pause';
+            
+            // 专辑封面旋转
+            if (playerAlbum) playerAlbum.classList.add('playing');
+            
+            // 更新歌曲列表中的播放按钮状态
+            updateSongsListButtons();
+        }
+        
+        // 显示播放器
+        function showPlayer() {
+            if (globalPlayer) {
+                globalPlayer.classList.add('active');
+            }
+        }
+        
+        // 音频开始播放
+        function onAudioPlay() {
+            isPlaying = true;
+            if (playIcon) playIcon.className = 'fa fa-pause';
+            
+            // 更新歌曲列表中的播放按钮状态
+            updateSongsListButtons();
+        }
+        
+        // 音频暂停
+        function onAudioPause() {
+            isPlaying = false;
+            if (playIcon) playIcon.className = 'fa fa-play';
+            
+            if (playerAlbum) playerAlbum.classList.remove('playing');
+            
+            // 更新歌曲列表中的播放按钮状态
+            updateSongsListButtons();
+        }
+        
+        // 更新播放进度
+        function updateProgress() {
+            if (!audioPlayer) return;
+            
+            if (currentTimeElement) {
+                const currentTime = audioPlayer.currentTime;
+                const minutes = Math.floor(currentTime / 60);
+                const seconds = Math.floor(currentTime % 60);
+                currentTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            if (progressFill && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+                const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                
+                if (progressDot) {
+                    progressDot.style.left = `${percent}%`;
+                }
+            }
+        }
+        
+        // 更新总时长
+        function updateTotalTime() {
+            if (!audioPlayer || !totalTimeElement) return;
+            
+            if (!isNaN(audioPlayer.duration)) {
+                const minutes = Math.floor(audioPlayer.duration / 60);
+                const seconds = Math.floor(audioPlayer.duration % 60);
+                totalTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // 播放下一首
+        function playNextSong() {
+            if (!currentSong) return;
+            
+            // 从当前歌曲列表中找到下一首
+            const currentModalSongs = getCurrentModalSongs();
+            if (currentModalSongs && currentModalSongs.length > 0) {
+                const currentIndex = currentModalSongs.findIndex(s => s.id === currentSong.id);
+                if (currentIndex !== -1) {
+                    const nextIndex = (currentIndex + 1) % currentModalSongs.length;
+                    const nextSong = currentModalSongs[nextIndex];
+                    if (nextSong) {
+                        playSong(nextSong.id);
+                        return;
+                    }
+                }
+            }
+            
+            // 如果当前没有歌曲列表，从默认歌曲中播放下一首
+            const currentIndex = defaultSongs.findIndex(s => s.id === currentSong.id);
+            const nextIndex = (currentIndex + 1) % defaultSongs.length;
+            const nextSong = defaultSongs[nextIndex];
+            
+            if (nextSong) {
+                playSong(nextSong.id);
+            }
+        }
+        
+        // 播放上一首
+        function playPrevSong() {
+            if (!currentSong) return;
+            
+            // 从当前歌曲列表中找到上一首
+            const currentModalSongs = getCurrentModalSongs();
+            if (currentModalSongs && currentModalSongs.length > 0) {
+                const currentIndex = currentModalSongs.findIndex(s => s.id === currentSong.id);
+                if (currentIndex !== -1) {
+                    const prevIndex = (currentIndex - 1 + currentModalSongs.length) % currentModalSongs.length;
+                    const prevSong = currentModalSongs[prevIndex];
+                    if (prevSong) {
+                        playSong(prevSong.id);
+                        return;
+                    }
+                }
+            }
+            
+            // 如果当前没有歌曲列表，从默认歌曲中播放上一首
+            const currentIndex = defaultSongs.findIndex(s => s.id === currentSong.id);
+            const prevIndex = (currentIndex - 1 + defaultSongs.length) % defaultSongs.length;
+            const prevSong = defaultSongs[prevIndex];
+            
+            if (prevSong) {
+                playSong(prevSong.id);
+            }
+        }
+        
+        // 获取当前弹窗中的歌曲列表
+        function getCurrentModalSongs() {
+            if (!concertSongsModal.classList.contains('active')) return null;
+            
+            const concertId = concertSongsModal.getAttribute('data-concert-id');
+            if (!concertId) return null;
+            
+            const concert = concertsData.find(c => c.id == concertId);
+            if (!concert || !concert.songs) return null;
+            
+            return concert.songs.map(songId => {
+                let song = window.songsData ? window.songsData.find(s => s.id === songId) : null;
+                if (!song) {
+                    song = defaultSongs.find(s => s.id === songId);
+                }
+                return song;
+            }).filter(song => song !== undefined);
+        }
+        
+        // 音频错误处理
+        function onAudioError(event) {
+            console.error('音频播放错误:', event);
+            showToast('音频播放出错，请检查文件路径', 'error');
+        }
+        
+        // 绑定播放器控制事件
+        function bindPlayerEvents() {
+            if (playBtn) {
+                playBtn.addEventListener('click', () => {
+                    if (!audioPlayer || !currentSong) {
+                        showToast('请先选择一首歌曲', 'info');
+                        return;
+                    }
+                    
+                    if (audioPlayer.paused) {
+                        audioPlayer.play();
+                    } else {
+                        audioPlayer.pause();
+                    }
+                });
+            }
+            
+            if (prevBtn) prevBtn.addEventListener('click', playPrevSong);
+            if (nextBtn) nextBtn.addEventListener('click', playNextSong);
+            
+            if (progressBar) {
+                progressBar.addEventListener('click', (e) => {
+                    if (!audioPlayer) return;
+                    
+                    const rect = progressBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    audioPlayer.currentTime = percent * audioPlayer.duration;
+                });
+            }
+            
+            if (volumeBar) {
+                volumeBar.addEventListener('click', (e) => {
+                    if (!audioPlayer) return;
+                    
+                    const rect = volumeBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    setVolume(percent);
+                });
+            }
+            
+            if (volumeBtn) volumeBtn.addEventListener('click', toggleMute);
+        }
+        
+        // ========== 演唱会页面功能 ==========
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const monthNames = ["一月", "二月", "三月", "四月", "五月", "六月",
+                "七月", "八月", "九月", "十月", "十一月", "十二月"
+            ];
+            const day = date.getDate();
+            const month = monthNames[date.getMonth()];
+            
+            return { day, month };
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'upcoming': '即将开始',
+                'soldout': '已售罄',
+                'past': '已结束'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // 生成演唱会卡片
+        function generateConcertCards(filter = 'all') {
+            concertGrid.innerHTML = '';
+            
+            const filteredConcerts = concertsData.filter(concert => {
+                if (filter === 'all') return true;
+                if (filter === 'featured') return concert.featured;
+                if (filter === 'upcoming') return concert.status === 'upcoming';
+                if (filter === 'soldout') return concert.status === 'soldout';
+                if (filter === '2024') return concert.date.startsWith('2024');
+                return true;
+            });
+            
+            filteredConcerts.forEach((concert, index) => {
+                const date = formatDate(concert.date);
+                const statusText = getStatusText(concert.status);
+                
+                const card = document.createElement('div');
+                card.className = `concert-card ${concert.featured ? 'concert-card-featured' : ''} ${concert.status === 'soldout' ? 'concert-card-soldout' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="concert-card-header">
+                        <img src="${concert.image}" alt="${concert.title}" class="concert-card-image">
+                        <div class="concert-card-date">
+                            <div class="concert-card-date-day">${date.day}</div>
+                            <div class="concert-card-date-month">${date.month}</div>
+                        </div>
+                        <div class="concert-card-status">
+                            ${statusText}
+                        </div>
+                        <div class="concert-songs-list" data-concert-id="${concert.id}">
+                            <i class="fa fa-music"></i> 歌曲列表
+                        </div>
+                    </div>
+                    <div class="concert-card-content">
+                        <h3 class="concert-card-title">
+                            <i class="fa fa-star"></i> ${concert.title}
+                        </h3>
+                        <p class="concert-card-location">
+                            <i class="fa fa-map-marker"></i> ${concert.location}
+                        </p>
+                        <p class="concert-card-description">
+                            ${concert.description}
+                        </p>
+                        <div class="concert-card-details">
+                            <div class="concert-detail-item">
+                                <i class="fa fa-clock-o"></i>
+                                <span>${concert.details.time}</span>
+                            </div>
+                            <div class="concert-detail-item">
+                                <i class="fa fa-users"></i>
+                                <span>${concert.details.capacity}</span>
+                            </div>
+                            <div class="concert-detail-item">
+                                <i class="fa fa-hourglass-half"></i>
+                                <span>${concert.details.duration}</span>
+                            </div>
+                            <div class="concert-detail-item">
+                                <i class="fa fa-building"></i>
+                                <span>${concert.details.type}</span>
+                            </div>
+                        </div>
+                        <div class="concert-card-price">
+                            <div class="concert-price-range">${concert.price}</div>
+                            <div class="concert-price-note">* 具体票价以实际为准</div>
+                        </div>
+                        <div class="concert-card-actions">
+                            <button class="concert-btn concert-btn-primary" data-id="${concert.id}" ${concert.status === 'soldout' ? 'disabled' : ''}>
+                                <i class="fa fa-ticket"></i> ${concert.status === 'soldout' ? '已售罄' : '立即购票'}
+                            </button>
+                            <button class="concert-btn concert-btn-secondary" data-id="${concert.id}">
+                                <i class="fa fa-info-circle"></i> 详情
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                concertGrid.appendChild(card);
+                
+                // 添加入场动画
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+                
+                // 初始状态
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+            });
+            
+            // 添加按钮事件
+            addCardEvents();
+        }
+        
+        // 添加卡片事件
+        function addCardEvents() {
+            // 购票按钮
+            document.querySelectorAll('.concert-btn-primary:not(:disabled)').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const concertId = this.getAttribute('data-id');
+                    const concert = concertsData.find(c => c.id == concertId);
+                    showTicketModal(concert);
+                });
+            });
+            
+            // 详情按钮
+            document.querySelectorAll('.concert-btn-secondary').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const concertId = this.getAttribute('data-id');
+                    const concert = concertsData.find(c => c.id == concertId);
+                    showConcertDetails(concert);
+                });
+            });
+            
+            // 歌曲列表按钮
+            document.querySelectorAll('.concert-songs-list').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const concertId = this.getAttribute('data-concert-id');
+                    const concert = concertsData.find(c => c.id == concertId);
+                    showConcertSongs(concert);
+                });
+            });
+            
+            // 卡片点击事件
+            document.querySelectorAll('.concert-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const concertId = this.querySelector('.concert-btn-primary').getAttribute('data-id');
+                    const concert = concertsData.find(c => c.id == concertId);
+                    if (concert.status !== 'soldout') {
+                        showTicketModal(concert);
+                    }
+                });
+            });
+        }
+        
+        // 显示演唱会歌曲列表
+        function showConcertSongs(concert) {
+            if (!concert || !concert.songs) {
+                showToast('该演唱会暂无歌曲列表', 'info');
+                return;
+            }
+            
+            // 更新弹窗标题
+            modalTitle.textContent = `${concert.title} - 歌曲列表`;
+            
+            // 设置当前演唱会ID
+            concertSongsModal.setAttribute('data-concert-id', concert.id);
+            
+            // 清空歌曲列表
+            songsListBody.innerHTML = '';
+            
+            // 获取歌曲数据
+            const songs = concert.songs.map(songId => {
+                let song = window.songsData ? window.songsData.find(s => s.id === songId) : null;
+                if (!song) {
+                    song = defaultSongs.find(s => s.id === songId);
+                }
+                return song;
+            }).filter(song => song !== undefined);
+            
+            if (songs.length === 0) {
+                songsListBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: #666;">
+                            <i class="fa fa-music" style="font-size: 2rem; margin-bottom: 1rem; display: block; color: #ddd;"></i>
+                            暂无歌曲信息
+                        </td>
+                    </tr>
+                `;
+            } else {
+                // 添加歌曲到列表
+                songs.forEach((song, index) => {
+                    const isPlayingNow = currentSong && song.id === currentSong.id && isPlaying;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${song.name}</td>
+                        <td>${song.album}</td>
+                        <td>${song.duration}</td>
+                        <td>
+                            <button class="concert-song-play-btn" data-song-id="${song.id}">
+                                <i class="fa ${isPlayingNow ? 'fa-pause' : 'fa-play'}"></i>
+                            </button>
+                        </td>
+                    `;
+                    songsListBody.appendChild(row);
+                });
+            }
+            
+            // 显示弹窗
+            concertSongsModal.classList.add('active');
+            
+            // 添加弹窗内歌曲播放按钮事件
+            setTimeout(() => {
+                document.querySelectorAll('.concert-song-play-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const songId = this.getAttribute('data-song-id');
+                        playSong(songId);
+                    });
+                });
+            }, 100);
+        }
+        
+        // 更新歌曲列表按钮状态
+        function updateSongsListButtons() {
+            document.querySelectorAll('.concert-song-play-btn').forEach(btn => {
+                const songId = btn.getAttribute('data-song-id');
+                const icon = btn.querySelector('i');
+                
+                if (currentSong && songId === currentSong.id && isPlaying) {
+                    icon.className = 'fa fa-pause';
+                } else {
+                    icon.className = 'fa fa-play';
+                }
+            });
+        }
+        
+        // 显示购票弹窗
+        function showTicketModal(concert) {
+            const modal = document.createElement('div');
+            modal.className = 'ticket-modal-overlay';
+            
+            modal.innerHTML = `
+                <div class="ticket-modal">
+                    <div class="modal-header">
+                        <h3>${concert.title}</h3>
+                        <button class="modal-close"><i class="fa fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-info">
+                            <p><strong>日期：</strong>${concert.date}</p>
+                            <p><strong>地点：</strong>${concert.location}</p>
+                            <p><strong>时间：</strong>${concert.details.time}</p>
+                            <p><strong>票价区间：</strong>${concert.price}</p>
+                        </div>
+                        <div class="modal-seats">
+                            <p><strong>选择票价：</strong></p>
+                            <div class="seat-options">
+                                <label class="seat-option">
+                                    <input type="radio" name="seat" value="580">
+                                    <span>普通区 - ¥580</span>
+                                </label>
+                                <label class="seat-option">
+                                    <input type="radio" name="seat" value="880">
+                                    <span>看台区 - ¥880</span>
+                                </label>
+                                <label class="seat-option">
+                                    <input type="radio" name="seat" value="1280">
+                                    <span>内场区 - ¥1280</span>
+                                </label>
+                                <label class="seat-option">
+                                    <input type="radio" name="seat" value="1680" checked>
+                                    <span>VIP区 - ¥1680</span>
+                                </label>
+                                <label class="seat-option">
+                                    <input type="radio" name="seat" value="2580">
+                                    <span>前排VIP - ¥2580</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-quantity">
+                            <label><strong>购票数量：</strong></label>
+                            <input type="number" min="1" max="10" value="1" class="quantity-input">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="modal-btn cancel-btn">取消</button>
+                        <button class="modal-btn confirm-btn">确认购票</button>
+                    </div>
+                </div>
+            `;
+            
+            // 样式
+            const style = document.createElement('style');
+            style.textContent = `
+                .ticket-modal-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,0.8);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 9999;
+                    backdrop-filter: blur(5px);
+                    animation: fadeIn 0.3s ease;
+                }
+                
+                .ticket-modal {
+                    background: white;
+                    border-radius: 20px;
+                    width: 90%;
+                    max-width: 500px;
+                    animation: slideUp 0.3s ease;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                }
+                
+                .modal-header {
+                    padding: 1.5rem;
+                    border-bottom: 1px solid #eee;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background: linear-gradient(135deg, #f8f9fa, white);
+                    border-radius: 20px 20px 0 0;
+                }
+                
+                .modal-header h3 {
+                    margin: 0;
+                    color: #333;
+                    font-size: 1.4rem;
+                }
+                
+                .modal-close {
+                    background: none;
+                    border: none;
+                    font-size: 1.2rem;
+                    cursor: pointer;
+                    color: #666;
+                    transition: color 0.3s ease;
+                }
+                
+                .modal-close:hover {
+                    color: var(--primary-red);
+                }
+                
+                .modal-body {
+                    padding: 1.5rem;
+                }
+                
+                .modal-info p {
+                    margin: 0.5rem 0;
+                    color: #555;
+                }
+                
+                .seat-options {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.8rem;
+                    margin: 1rem 0;
+                }
+                
+                .seat-option {
+                    display: flex;
+                    align-items: center;
+                    padding: 0.8rem;
+                    border: 2px solid #e0e0e0;
+                    border-radius: 10px;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                }
+                
+                .seat-option:hover {
+                    border-color: var(--primary-red);
+                    background: #fff5f5;
+                }
+                
+                .seat-option input:checked + span {
+                    color: var(--primary-red);
+                    font-weight: 600;
+                }
+                
+                .seat-option input {
+                    margin-right: 10px;
+                }
+                
+                .modal-quantity {
+                    margin: 1.5rem 0;
+                }
+                
+                .quantity-input {
+                    padding: 0.8rem;
+                    border: 2px solid #e0e0e0;
+                    border-radius: 8px;
+                    width: 100px;
+                    margin-left: 1rem;
+                }
+                
+                .modal-footer {
+                    padding: 1.5rem;
+                    border-top: 1px solid #eee;
+                    display: flex;
+                    gap: 1rem;
+                    justify-content: flex-end;
+                }
+                
+                .modal-btn {
+                    padding: 0.8rem 1.8rem;
+                    border-radius: 10px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    border: 2px solid transparent;
+                }
+                
+                .cancel-btn {
+                    background: transparent;
+                    color: #666;
+                    border-color: #e0e0e0;
+                }
+                
+                .cancel-btn:hover {
+                    background: #f5f5f5;
+                }
+                
+                .confirm-btn {
+                    background: var(--gradient-red);
+                    color: white;
+                }
+                
+                .confirm-btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3);
+                }
+                
+                @keyframes fadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                
+                @keyframes slideUp {
+                    from { transform: translateY(30px); opacity: 0; }
+                    to { transform: translateY(0); opacity: 1; }
+                }
+            `;
+            
+            document.head.appendChild(style);
+            document.body.appendChild(modal);
+            
+            // 添加事件
+            modal.querySelector('.modal-close').addEventListener('click', () => {
+                modal.remove();
+                style.remove();
+            });
+            
+            modal.querySelector('.cancel-btn').addEventListener('click', () => {
+                modal.remove();
+                style.remove();
+            });
+            
+            modal.querySelector('.confirm-btn').addEventListener('click', () => {
+                const seatPrice = modal.querySelector('input[name="seat"]:checked').value;
+                const quantity = modal.querySelector('.quantity-input').value;
+                const total = seatPrice * quantity;
+                
+                showToast(`🎫 购票成功！总金额：¥${total}，请查看邮箱确认订单`, 'success');
+                modal.remove();
+                style.remove();
+            });
+            
+            // 点击背景关闭
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                    style.remove();
+                }
+            });
+        }
+        
+        // 显示演唱会详情
+        function showConcertDetails(concert) {
+            const date = formatDate(concert.date);
+            const modal = document.createElement('div');
+            modal.className = 'details-modal-overlay';
+            
+            modal.innerHTML = `
+                <div class="details-modal">
+                    <div class="modal-header">
+                        <h3>${concert.title} - 详细信息</h3>
+                        <button class="modal-close"><i class="fa fa-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="concert-detail-image">
+                            <img src="${concert.image}" alt="${concert.title}">
+                        </div>
+                        <div class="concert-detail-info">
+                            <p><strong>🎯 演出日期：</strong>${concert.date}</p>
+                            <p><strong>📍 演出地点：</strong>${concert.location}</p>
+                            <p><strong>⏰ 开场时间：</strong>${concert.details.time}</p>
+                            <p><strong>👥 场馆容量：</strong>${concert.details.capacity}</p>
+                            <p><strong>🎭 演出时长：</strong>${concert.details.duration}</p>
+                            <p><strong>🏟️ 场馆类型：</strong>${concert.details.type}</p>
+                            <p><strong>💰 票价区间：</strong>${concert.price}</p>
+                            <p><strong>📝 演出描述：</strong>${concert.description}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="modal-btn close-btn">关闭</button>
+                        ${concert.status !== 'soldout' ? '<button class="modal-btn book-btn">立即购票</button>' : ''}
+                    </div>
+                </div>
+            `;
+            
+            // 样式（类似购票弹窗）
+            document.body.appendChild(modal);
+            
+            // 添加事件
+            modal.querySelectorAll('.modal-close, .close-btn').forEach(btn => {
+                btn.addEventListener('click', () => modal.remove());
+            });
+            
+            if (concert.status !== 'soldout') {
+                modal.querySelector('.book-btn').addEventListener('click', () => {
+                    modal.remove();
+                    showTicketModal(concert);
+                });
+            }
+        }
+        
+        // 数据统计动画
+        function animateStatistics() {
+            const stats = [
+                { id: 'totalConcerts', target: 150 },
+                { id: 'totalFans', target: 200 },
+                { id: 'totalCities', target: 80 },
+                { id: 'tourYears', target: 5 }
+            ];
+            
+            stats.forEach(stat => {
+                const element = document.getElementById(stat.id);
+                let current = 0;
+                const increment = stat.target / 50;
+                
+                const animate = () => {
+                    current = Math.min(current + increment, stat.target);
+                    element.textContent = Math.floor(current) + (stat.id !== 'tourYears' ? '+' : '');
+                    
+                    if (current < stat.target) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+                
+                setTimeout(animate, 500);
+            });
+        }
+        
+        // ========== 设置事件监听器 ==========
+        
+        function setupEventListeners() {
+            // 添加筛选按钮事件
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除所有active类
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    // 添加当前按钮active类
+                    this.classList.add('active');
+                    // 筛选演唱会
+                    const filter = this.getAttribute('data-filter');
+                    generateConcertCards(filter);
+                });
+            });
+            
+            // 快速购票按钮事件
+            quickBookBtn.addEventListener('click', () => {
+                const city = document.getElementById('citySelect').value;
+                const price = document.getElementById('priceSelect').value;
+                const count = document.getElementById('ticketCount').value;
+                
+                if (!city || !price) {
+                    showToast('请选择城市和票价区间', 'warning');
+                    return;
+                }
+                
+                const concert = concertsData.find(c => c.city === city);
+                if (concert) {
+                    if (concert.status === 'soldout') {
+                        showToast('该场次已售罄，请选择其他场次', 'error');
+                        return;
+                    }
+                    
+                    const total = parseInt(price) * parseInt(count);
+                    showToast(`快速购票成功！${concert.title} ×${count}张，总金额：¥${total}`, 'success');
+                }
+            });
+            
+            // 关闭歌曲弹窗
+            closeSongsModal.addEventListener('click', () => {
+                concertSongsModal.classList.remove('active');
+            });
+            
+            // 点击弹窗背景关闭
+            concertSongsModal.addEventListener('click', (e) => {
+                if (e.target === concertSongsModal) {
+                    concertSongsModal.classList.remove('active');
+                }
+            });
+            
+            // ESC键关闭弹窗
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && concertSongsModal.classList.contains('active')) {
+                    concertSongsModal.classList.remove('active');
+                }
+            });
+            
+            // 添加滚动动画
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.concert-card').forEach(card => {
+                observer.observe(card);
+            });
+            
+            document.querySelectorAll('.concert-stat-item').forEach(stat => {
+                observer.observe(stat);
+            });
+        }
+        
+        // ========== 播放状态管理 ==========
+        
+        // 保存播放状态
+        function savePlaybackState() {
+            if (!currentSong || !audioPlayer) return;
+            
+            const state = {
+                currentSong: currentSong,
+                isPlaying: isPlaying,
+                currentTime: audioPlayer.currentTime,
+                volume: audioPlayer.volume,
+                timestamp: Date.now()
+            };
+            
+            try {
+                localStorage.setItem('jayChouPlayerState', JSON.stringify(state));
+            } catch (error) {
+                console.error('保存播放状态失败:', error);
+            }
+        }
+        
+        // 恢复播放状态
+        function restorePlaybackState() {
+            try {
+                const savedState = JSON.parse(localStorage.getItem('jayChouPlayerState') || '{}');
+                
+                // 检查状态是否过期（1小时内）
+                if (savedState.currentSong && Date.now() - (savedState.timestamp || 0) < 3600000) {
+                    const song = savedState.currentSong;
+                    
+                    if (audioPlayer && song.url) {
+                        // 设置音频源
+                        audioPlayer.src = song.url;
+                        audioPlayer.currentTime = savedState.currentTime || 0;
+                        audioPlayer.volume = savedState.volume || 0.7;
+                        
+                        // 更新状态
+                        currentSong = song;
+                        isPlaying = savedState.isPlaying || false;
+                        
+                        // 更新UI
+                        updatePlayerUI(song);
+                        
+                        // 显示播放器
+                        if (savedState.isPlaying) {
+                            showPlayer();
+                        }
+                        
+                        // 如果是播放状态，尝试播放
+                        if (savedState.isPlaying) {
+                            setTimeout(() => {
+                                audioPlayer.play().catch(error => {
+                                    console.log('自动播放被阻止:', error);
+                                });
+                            }, 500);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('恢复播放状态失败:', error);
+            }
+        }
+        
+        // ========== 工具函数 ==========
+        
+        // 设置音量
+        function setVolume(volume) {
+            if (!audioPlayer) return;
+            
+            volume = Math.max(0, Math.min(1, volume));
+            audioPlayer.volume = volume;
+            updateVolumeDisplay();
+            savePlaybackState();
+        }
+        
+        // 更新音量显示
+        function updateVolumeDisplay() {
+            if (!audioPlayer) return;
+            
+            if (volumeFill) volumeFill.style.width = `${audioPlayer.volume * 100}%`;
+            if (volumeDot) volumeDot.style.left = `${audioPlayer.volume * 100}%`;
+            
+            if (volumeIcon) {
+                if (audioPlayer.volume === 0) {
+                    volumeIcon.className = 'fa fa-volume-off';
+                } else if (audioPlayer.volume < 0.5) {
+                    volumeIcon.className = 'fa fa-volume-down';
+                } else {
+                    volumeIcon.className = 'fa fa-volume-up';
+                }
+            }
+        }
+        
+        // 静音/取消静音
+        function toggleMute() {
+            if (!audioPlayer) return;
+            
+            if (audioPlayer.volume > 0) {
+                audioPlayer.dataset.previousVolume = audioPlayer.volume;
+                audioPlayer.volume = 0;
+            } else {
+                audioPlayer.volume = parseFloat(audioPlayer.dataset.previousVolume || '0.7');
+            }
+            updateVolumeDisplay();
+            savePlaybackState();
+        }
+        
+        // 显示提示
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            
+            const colors = {
+                success: '#4CAF50',
+                info: '#2196F3',
+                warning: '#FF9800',
+                error: '#f44336'
+            };
+            
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background-color: ${colors[type] || colors.success};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                font-size: 14px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                font-weight: 500;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // ========== 页面加载初始化 ==========
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('演唱会页面加载完成');
+            
+            // 初始化
+            init();
+            
+            // 页面可见性变化时保存状态
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    savePlaybackState();
+                }
+            });
+            
+            // 监听播放状态变化（从其他页面）
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'jayChouPlayerState') {
+                    try {
+                        const newState = JSON.parse(e.newValue || '{}');
+                        if (newState.currentSong && newState.currentSong.id !== currentSong?.id) {
+                            // 其他页面播放了新歌曲，更新当前页面
+                            restorePlaybackState();
+                        }
+                    } catch (error) {
+                        console.error('处理播放状态更新失败:', error);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

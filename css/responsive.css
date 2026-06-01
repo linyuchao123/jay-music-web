@@ -1,0 +1,152 @@
+/* 平板设备（768px - 1024px） */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .nav--pc {
+        display: none;
+    }
+    .nav__hamburger {
+        display: block;
+    }
+    /* 搜索框调整 */
+    .search__input {
+        width: 160px;
+    }
+    .search__input:focus {
+        width: 200px;
+    }
+    /* 轮播图调整 */
+    .banner {
+        height: 400px;
+    }
+    .banner__slide-title {
+        font-size: 1.8rem;
+        bottom: 60px;
+        left: 40px;
+    }
+    .banner__lyric-watermark {
+        font-size: 1rem;
+        right: 40px;
+        top: 35%;
+    }
+    /* 推荐区改为2列 */
+    .recommend-songs .songs__list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+    /* 专辑区改为2列 */
+    .albums__grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+    /* 隐藏最近播放 */
+    .play-history {
+        display: none;
+    }
+    /* 页脚调整 */
+    .footer__top {
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+}
+
+/* 手机设备（<768px） */
+@media (max-width: 767px) {
+    .nav--pc {
+        display: none;
+    }
+    .nav__hamburger {
+        display: block;
+    }
+    /* 隐藏搜索框 */
+    .header__search {
+        display: none;
+    }
+    /* 轮播图调整 */
+    .banner {
+        height: 280px;
+    }
+    .banner__slide-title {
+        font-size: 1.4rem;
+        bottom: 40px;
+        left: 20px;
+    }
+    .banner__lyric-watermark {
+        display: none; /* 移动端隐藏歌词水印 */
+    }
+    .banner__indicator {
+        width: 12px;
+        height: 12px;
+    }
+    .banner__indicator--active {
+        width: 30px;
+    }
+    /* 推荐区改为1列 */
+    .recommend-songs .songs__list {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+    /* 专辑区改为1列 */
+    .albums__grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+    /* 隐藏最近播放 */
+    .play-history {
+        display: none;
+    }
+    /* 标题调整 */
+    .section__title {
+        font-size: 1.5rem;
+    }
+    /* 页脚调整 */
+    .footer__top {
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: center;
+        text-align: center;
+    }
+    .footer__links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+    .footer__text {
+        font-size: 0.8rem;
+    }
+}
+
+/* PC设备（>1024px） */
+/* 平板设备（768px - 1024px） */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .nav--pc {
+        display: none;
+    }
+    .nav__hamburger {
+        display: block;
+    }
+    /* 搜索框调整 */
+    .search__input {
+        width: 150px;
+    }
+    .search__input:focus {
+        width: 180px;
+    }
+}
+
+/* 手机设备（<768px） */
+@media (max-width: 767px) {
+    .nav--pc {
+        display: none;
+    }
+    .nav__hamburger {
+        display: block;
+    }
+    /* 搜索框隐藏（移动端简化） */
+    .header__search {
+        display: none;
+    }
+    /* Logo调整 */
+    .header__logo h1 {
+        font-size: 1.6rem;
+    }
+}

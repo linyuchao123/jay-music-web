@@ -1,0 +1,25 @@
+{
+  "name": "jay-music-server",
+  "version": "1.0.0",
+  "description": "周杰伦音乐播放后端服务器",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "music",
+    "jaychou",
+    "player",
+    "express"
+  ],
+  "author": "Jay Chou Music Hub",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

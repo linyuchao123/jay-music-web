@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歌曲列表 - Jay Chou Music Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <!-- 引入歌曲数据 -->
+    <script src="js/songs-data.js"></script>
+    <style>
+        /* 歌曲列表特有样式 */
+        :root {
+            --primary-red: #e53e3e;
+            --primary-dark: #1a1a1a;
+            --primary-light: #f8f9fa;
+            --accent-gold: #FFD700;
+            --accent-blue: #2196F3;
+            --gradient-red: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            --gradient-gold: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --gradient-blue: linear-gradient(135deg, #2196F3 0%, #3F51B5 100%);
+            --shadow: 0 8px 30px rgba(0,0,0,0.12);
+            --shadow-hover: 0 15px 35px rgba(229, 62, 62, 0.15);
+        }
+        
+        .songs__container {
+            padding: 2rem 0;
+            min-height: 70vh;
+        }
+        
+        /* 页面标题 */
+        .songs__header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .songs__header .section__title {
+            font-size: 2.5rem;
+            background: var(--gradient-red);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+            position: relative;
+        }
+        
+        .songs__header .section__title i {
+            font-size: 2rem;
+            margin-left: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* 搜索和筛选区域 */
+        .songs__controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .songs__search {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .songs__search-input {
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            padding-left: 3rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .songs__search-input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+        }
+        
+        .songs__search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+        
+        .songs__filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter__btn {
+            padding: 0.7rem 1.5rem;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .filter__btn:hover {
+            background: #e9e9e9;
+        }
+        
+        .filter__btn.active {
+            background: var(--gradient-red);
+            color: white;
+            box-shadow: 0 4px 15px rgba(229, 62, 62, 0.2);
+        }
+        
+        /* 歌曲表格优化 */
+        .songs__table-wrapper {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .songs__table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .songs__table thead {
+            background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f4 100%);
+        }
+        
+        .songs__table th {
+            padding: 1.2rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+        }
+        
+        .songs__table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.3s ease;
+        }
+        
+        .songs__table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+        
+        .song__row--playing {
+            background-color: rgba(229, 62, 62, 0.08) !important;
+            border-left: 4px solid var(--primary-red);
+        }
+        
+        .song__row--playing .song__name-text {
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+        
+        .song__number {
+            width: 60px;
+            text-align: center;
+            color: #666;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        
+        .song__name {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .song__name-img {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .song__name-img:hover {
+            transform: scale(1.05);
+        }
+        
+        .song__name-content {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .song__name-text {
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-size: 1.05rem;
+        }
+        
+        .song__name-text:hover {
+            color: var(--primary-red);
+        }
+        
+        .song__artist {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .song__album, .song__duration {
+            color: #555;
+        }
+        
+        .song__album {
+            max-width: 200px;
+        }
+        
+        .song__actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-start;
+        }
+        
+        .song__action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: transparent;
+            border: 2px solid #e0e0e0;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .song__action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .song__play-btn:hover {
+            color: white;
+            background: var(--gradient-red);
+            border-color: var(--primary-red);
+        }
+        
+        .song__play-btn--playing {
+            color: white;
+            background: var(--gradient-red);
+            border-color: var(--primary-red);
+        }
+        
+        .song__collect-btn:hover {
+            color: #e53e3e;
+            border-color: #e53e3e;
+            background: rgba(229, 62, 62, 0.1);
+        }
+        
+        .song__collect-btn--collected {
+            color: #e53e3e;
+            border-color: #e53e3e;
+            background: rgba(229, 62, 62, 0.1);
+        }
+        
+        .song__collect-btn--collected i {
+            animation: heartBeat 0.6s ease;
+        }
+        
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        
+        /* 分页优化 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .pagination__btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--gradient-red);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .pagination__btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(229, 62, 62, 0.3);
+        }
+        
+        .pagination__btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .pagination__pages {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .pagination__page {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .pagination__page:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .pagination__page--active {
+            background: var(--gradient-red);
+            color: white;
+            box-shadow: 0 4px 10px rgba(229, 62, 62, 0.2);
+        }
+        
+        /* 空状态 */
+        .songs__empty {
+            text-align: center;
+            padding: 4rem 0;
+        }
+        
+        .songs__empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: #e0e0e0;
+        }
+        
+        .songs__empty-text {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .songs__empty-subtext {
+            color: #888;
+            margin-bottom: 2rem;
+        }
+        
+        /* 统计信息 */
+        .songs__stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .songs__total {
+            font-size: 1rem;
+            color: #666;
+        }
+        
+        .songs__total strong {
+            color: var(--primary-red);
+            font-size: 1.2rem;
+        }
+        
+        /* 全局播放器样式 */
+        .global-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            color: white;
+            padding: 12px 0;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.5);
+            z-index: 1000;
+            border-top: 3px solid var(--primary-red);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .global-player.active {
+            transform: translateY(0);
+        }
+        
+        .player__container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            height: 70px;
+        }
+        
+        .player__info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .player__album {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .player__album.playing {
+            animation: albumRotate 10s linear infinite;
+        }
+        
+        @keyframes albumRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .player__song-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .player__song-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 2px;
+            color: white;
+        }
+        
+        .player__song-artist {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .player__controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .player__btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .player__btn:hover {
+            background: rgba(229, 62, 62, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .player__btn--play {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-red);
+        }
+        
+        .player__btn--play:hover {
+            background: var(--gradient-red);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(229, 62, 62, 0.4);
+        }
+        
+        .player__progress {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .player__time {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            font-family: 'Courier New', monospace;
+            min-width: 45px;
+        }
+        
+        .player__progress-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .player__progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--gradient-red);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .player__progress-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .player__progress-bar:hover .player__progress-dot {
+            opacity: 1;
+        }
+        
+        .player__volume {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex: 1;
+            min-width: 150px;
+            justify-content: flex-end;
+        }
+        
+        .player__volume-bar {
+            width: 80px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .player__volume-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            width: 70%;
+        }
+        
+        .player__volume-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .player__volume-bar:hover .player__volume-dot {
+            opacity: 1;
+        }
+        
+        /* 音频播放状态指示器 */
+        .playing-indicator {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: var(--primary-red);
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Toast动画 */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 992px) {
+            .song__album {
+                display: none;
+            }
+            
+            .songs__table th:nth-child(3),
+            .songs__table td:nth-child(3) {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .songs__header .section__title {
+                font-size: 2rem;
+            }
+            
+            .songs__controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .songs__search {
+                min-width: 100%;
+            }
+            
+            .songs__filters {
+                justify-content: center;
+            }
+            
+            .song__duration {
+                display: none;
+            }
+            
+            .songs__table th:nth-child(4),
+            .songs__table td:nth-child(4) {
+                display: none;
+            }
+            
+            .song__name {
+                gap: 0.8rem;
+            }
+            
+            .song__name-img {
+                width: 48px;
+                height: 48px;
+            }
+            
+            .song__actions {
+                gap: 0.5rem;
+            }
+            
+            .song__action-btn {
+                width: 36px;
+                height: 36px;
+            }
+            
+            /* 播放器响应式 */
+            .player__container {
+                flex-wrap: wrap;
+                height: auto;
+                gap: 1rem;
+                padding: 10px 0;
+            }
+            
+            .player__info,
+            .player__controls,
+            .player__progress,
+            .player__volume {
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+            
+            .player__info {
+                justify-content: flex-start;
+            }
+            
+            .player__volume {
+                justify-content: center;
+            }
+            
+            .global-player {
+                padding: 0;
+            }
+            
+            .global-player.active {
+                height: auto;
+                min-height: 150px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .songs__table th,
+            .songs__table td {
+                padding: 0.8rem 1rem;
+            }
+            
+            .filter__btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .pagination__btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .pagination__page {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <div class="header__logo">
+                <h1 style="font-family: 'Ma Shan Zheng', cursive;">周杰伦<span> Music Hub</span></h1>
+            </div>
+            <nav class="nav nav--pc">
+                <ul class="nav__list">
+                    <li class="nav__item"><a href="index.html" class="nav__link">首页</a></li>
+                    <li class="nav__item"><a href="list.html" class="nav__link nav__link--active">歌曲列表</a></li>
+                    <li class="nav__item"><a href="collect.html" class="nav__link">我的收藏</a></li>
+                    <li class="nav__item"><a href="about.html" class="nav__link">关于周杰伦</a></li>
+                    <li class="nav__item"><a href="concert.html" class="nav__link">近期演唱会</a></li>
+                </ul>
+            </nav>
+            <div class="header__search">
+                <input type="search" placeholder="搜索歌曲/专辑..." class="search__input" id="searchInput">
+                <button class="search__btn" id="searchBtn"><i class="fa fa-search"></i></button>
+            </div>
+            <button class="nav__hamburger" id="hamburgerBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <nav class="nav nav--mobile" id="mobileNav">
+            <ul class="nav__list">
+                <li class="nav__item"><a href="index.html" class="nav__link">首页</a></li>
+                <li class="nav__item"><a href="list.html" class="nav__link nav__link--active">歌曲列表</a></li>
+                <li class="nav__item"><a href="collect.html" class="nav__link">我的收藏</a></li>
+                <li class="nav__item"><a href="about.html" class="nav__link">关于周杰伦</a></li>
+                <li class="nav__item"><a href="concert.html" class="nav__link">近期演唱会</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main">
+        <div class="container songs__container">
+            <!-- 页面标题 -->
+            <div class="songs__header">
+                <h2 class="section__title">周杰伦歌曲列表 <i class="fa fa-music"></i></h2>
+            </div>
+            
+            <!-- 统计信息 -->
+            <div class="songs__stats">
+                <div class="songs__total" id="songsTotal">共 <strong id="totalCount">32</strong> 首歌曲</div>
+                <div class="songs__total">收藏 <strong id="collectedCount">0</strong> 首</div>
+            </div>
+            
+            <!-- 搜索和筛选区域 -->
+            <div class="songs__controls">
+                <div class="songs__search">
+                    <i class="fa fa-search songs__search-icon"></i>
+                    <input type="text" class="songs__search-input" id="searchBox" placeholder="搜索歌曲名称或专辑...">
+                </div>
+                <div class="songs__filters">
+                    <button class="filter__btn active" data-filter="all">全部歌曲</button>
+                    <button class="filter__btn" data-filter="classic">经典歌曲</button>
+                    <button class="filter__btn" data-filter="chinese">中国风</button>
+                    <button class="filter__btn" data-filter="love">情歌精选</button>
+                    <button class="filter__btn" data-filter="new">近年新作</button>
+                </div>
+            </div>
+            
+            <!-- 歌曲表格 -->
+            <div class="songs__table-wrapper">
+                <table class="songs__table">
+                    <thead>
+                        <tr>
+                            <th class="song__number">#</th>
+                            <th>歌曲名称</th>
+                            <th>专辑</th>
+                            <th>时长</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="songsTableBody">
+                        <!-- 表格内容将由JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 空状态 -->
+            <div class="songs__empty" id="emptyState" style="display: none;">
+                <div class="songs__empty-icon">
+                    <i class="fa fa-music"></i>
+                </div>
+                <p class="songs__empty-text">未找到相关歌曲</p>
+                <p class="songs__empty-subtext">尝试其他搜索词或筛选条件</p>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div class="pagination" id="pagination">
+                <button class="pagination__btn pagination__btn--prev" id="prevPage">
+                    <i class="fa fa-chevron-left"></i> 上一页
+                </button>
+                <div class="pagination__pages" id="pageNumbers">
+                    <!-- 页码将由JavaScript动态生成 -->
+                </div>
+                <button class="pagination__btn pagination__btn--next" id="nextPage">
+                    下一页 <i class="fa fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="footer__links">
+                    <a href="index.html" class="footer__link">首页</a>
+                    <a href="about.html" class="footer__link">关于周杰伦</a>
+                    <a href="concert.html" class="footer__link">近期演唱会</a>
+                    <a href="#" class="footer__link">版权声明</a>
+                </div>
+                <div class="footer__social">
+                    <a href="#" class="footer__social-icon"><i class="fa fa-weibo"></i></a>
+                    <a href="#" class="footer__social-icon"><i class="fa fa-wechat"></i></a>
+                    <a href="#" class="footer__social-icon"><i class="fa fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p class="footer__text">© 2024 Jay Chou Music Hub | 前端课程项目 </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 全局播放器 -->
+    <div class="global-player" id="globalPlayer">
+        <div class="container player__container">
+            <!-- 歌曲信息 -->
+            <div class="player__info">
+                <img src="img/placeholder-album.jpg" alt="专辑封面" class="player__album" id="playerAlbum">
+                <div class="player__song-details">
+                    <div class="player__song-name" id="playerSongName">未选择歌曲</div>
+                    <div class="player__song-artist" id="playerSongArtist">周杰伦</div>
+                </div>
+            </div>
+            
+            <!-- 播放控制 -->
+            <div class="player__controls">
+                <button class="player__btn player__btn--prev" id="prevBtn">
+                    <i class="fa fa-step-backward"></i>
+                </button>
+                <button class="player__btn player__btn--play" id="playBtn">
+                    <i class="fa fa-play" id="playIcon"></i>
+                </button>
+                <button class="player__btn player__btn--next" id="nextBtn">
+                    <i class="fa fa-step-forward"></i>
+                </button>
+            </div>
+            
+            <!-- 进度条 -->
+            <div class="player__progress">
+                <span class="player__time" id="currentTime">00:00</span>
+                <div class="player__progress-bar" id="progressBar">
+                    <div class="player__progress-fill" id="progressFill"></div>
+                    <div class="player__progress-dot" id="progressDot"></div>
+                </div>
+                <span class="player__time" id="totalTime">00:00</span>
+            </div>
+            
+            <!-- 音量控制 -->
+            <div class="player__volume">
+                <button class="player__btn player__btn--volume" id="volumeBtn">
+                    <i class="fa fa-volume-up" id="volumeIcon"></i>
+                </button>
+                <div class="player__volume-bar" id="volumeBar">
+                    <div class="player__volume-fill" id="volumeFill"></div>
+                    <div class="player__volume-dot" id="volumeDot"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="globalAudioPlayer" preload="metadata" style="display: none;">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script src="js/main.js"></script>
+    <script>
+        // ========== 页面状态和变量 ==========
+        
+        // 页面状态
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let currentPage = 1;
+        const songsPerPage = 10;
+        let filteredSongs = window.songsData || [];
+        
+        // 音频播放器状态
+        let currentAudio = null;
+        let currentSong = null;
+        let isPlaying = false;
+        
+        // DOM元素
+        const songsTableBody = document.getElementById('songsTableBody');
+        const filterBtns = document.querySelectorAll('.filter__btn');
+        const searchBox = document.getElementById('searchBox');
+        const prevPageBtn = document.getElementById('prevPage');
+        const nextPageBtn = document.getElementById('nextPage');
+        const pageNumbers = document.getElementById('pageNumbers');
+        const emptyState = document.getElementById('emptyState');
+        const totalCountElement = document.getElementById('totalCount');
+        const collectedCountElement = document.getElementById('collectedCount');
+        
+        // 播放器DOM元素
+        const globalPlayer = document.getElementById('globalPlayer');
+        const playerAlbum = document.getElementById('playerAlbum');
+        const playerSongName = document.getElementById('playerSongName');
+        const playerSongArtist = document.getElementById('playerSongArtist');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentTimeElement = document.getElementById('currentTime');
+        const totalTimeElement = document.getElementById('totalTime');
+        const progressFill = document.getElementById('progressFill');
+        const progressBar = document.getElementById('progressBar');
+        const progressDot = document.getElementById('progressDot');
+        const volumeBtn = document.getElementById('volumeBtn');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const volumeBar = document.getElementById('volumeBar');
+        const volumeFill = document.getElementById('volumeFill');
+        const volumeDot = document.getElementById('volumeDot');
+        const audioPlayer = document.getElementById('globalAudioPlayer');
+        
+        // ========== 初始化函数 ==========
+        
+        function init() {
+            // 初始化歌曲数据
+            if (!window.songsData) {
+                console.error('歌曲数据未加载！');
+                return;
+            }
+            
+            // 更新统计信息
+            updateStats();
+            
+            // 渲染表格
+            renderTable();
+            
+            // 绑定事件
+            setupEventListeners();
+            
+            // 初始化音频播放器
+            initAudioPlayer();
+            
+            // 恢复播放状态
+            restorePlaybackState();
+            
+            console.log('歌曲列表页面初始化完成');
+        }
+        
+        // ========== 音频播放器功能 ==========
+        
+        function initAudioPlayer() {
+            if (!audioPlayer) return;
+            
+            // 设置音频事件监听
+            audioPlayer.addEventListener('timeupdate', updateProgress);
+            audioPlayer.addEventListener('loadedmetadata', updateTotalTime);
+            audioPlayer.addEventListener('ended', playNextSong);
+            audioPlayer.addEventListener('play', onAudioPlay);
+            audioPlayer.addEventListener('pause', onAudioPause);
+            audioPlayer.addEventListener('error', onAudioError);
+        }
+        
+        // 播放歌曲
+        function playSong(songId, playlist = null) {
+            const song = window.songsData.find(s => s.id === songId);
+            if (!song) {
+                showToast('歌曲不存在', 'error');
+                return;
+            }
+            
+            if (!audioPlayer) return;
+            
+            // 如果正在播放同一首歌，切换播放状态
+            if (currentSong && currentSong.id === songId) {
+                if (isPlaying) {
+                    audioPlayer.pause();
+                } else {
+                    audioPlayer.play();
+                }
+                return;
+            }
+            
+            // 播放新歌曲
+            currentSong = song;
+            audioPlayer.src = song.url;
+            audioPlayer.currentTime = 0;
+            
+            // 显示播放器
+            showPlayer();
+            
+            // 更新UI
+            updatePlayerUI(song);
+            
+            // 播放音频
+            audioPlayer.play().then(() => {
+                // 保存播放状态
+                savePlaybackState();
+                
+                showToast(`🎵 正在播放: ${song.name}`, 'success');
+            }).catch(error => {
+                console.error('播放失败:', error);
+                showToast('播放失败，请检查音频文件', 'error');
+            });
+        }
+        
+        // 更新播放器UI
+        function updatePlayerUI(song) {
+            if (playerAlbum) playerAlbum.src = song.img;
+            if (playerSongName) playerSongName.textContent = song.name;
+            if (playerSongArtist) playerSongArtist.textContent = `${song.artist} - ${song.album}`;
+            if (playIcon) playIcon.className = 'fa fa-pause';
+            
+            // 专辑封面旋转
+            if (playerAlbum) playerAlbum.classList.add('playing');
+        }
+        
+        // 显示播放器
+        function showPlayer() {
+            if (globalPlayer) {
+                globalPlayer.classList.add('active');
+            }
+        }
+        
+        // 音频开始播放
+        function onAudioPlay() {
+            isPlaying = true;
+            if (playIcon) playIcon.className = 'fa fa-pause';
+            
+            // 更新表格中的播放状态
+            updatePlayingUI();
+        }
+        
+        // 音频暂停
+        function onAudioPause() {
+            isPlaying = false;
+            if (playIcon) playIcon.className = 'fa fa-play';
+            
+            if (playerAlbum) playerAlbum.classList.remove('playing');
+            
+            // 更新表格中的播放状态
+            updatePlayingUI();
+        }
+        
+        // 更新播放进度
+        function updateProgress() {
+            if (!audioPlayer) return;
+            
+            if (currentTimeElement) {
+                const currentTime = audioPlayer.currentTime;
+                const minutes = Math.floor(currentTime / 60);
+                const seconds = Math.floor(currentTime % 60);
+                currentTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            if (progressFill && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+                const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                
+                if (progressDot) {
+                    progressDot.style.left = `${percent}%`;
+                }
+            }
+        }
+        
+        // 更新总时长
+        function updateTotalTime() {
+            if (!audioPlayer || !totalTimeElement) return;
+            
+            if (!isNaN(audioPlayer.duration)) {
+                const minutes = Math.floor(audioPlayer.duration / 60);
+                const seconds = Math.floor(audioPlayer.duration % 60);
+                totalTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // 播放下一首
+        function playNextSong() {
+            if (!currentSong) return;
+            
+            // 简单实现：播放下一首歌曲（按ID顺序）
+            const currentIndex = window.songsData.findIndex(s => s.id === currentSong.id);
+            const nextIndex = (currentIndex + 1) % window.songsData.length;
+            const nextSong = window.songsData[nextIndex];
+            
+            if (nextSong) {
+                playSong(nextSong.id);
+            }
+        }
+        
+        // 播放上一首
+        function playPrevSong() {
+            if (!currentSong) return;
+            
+            const currentIndex = window.songsData.findIndex(s => s.id === currentSong.id);
+            const prevIndex = (currentIndex - 1 + window.songsData.length) % window.songsData.length;
+            const prevSong = window.songsData[prevIndex];
+            
+            if (prevSong) {
+                playSong(prevSong.id);
+            }
+        }
+        
+        // 音频错误处理
+        function onAudioError(event) {
+            console.error('音频播放错误:', event);
+            showToast('音频播放出错，请检查文件路径', 'error');
+        }
+        
+        // ========== 页面功能 ==========
+        
+        // 更新统计信息
+        function updateStats() {
+            const collectedSongs = getCollectedSongs();
+            totalCountElement.textContent = window.songsData.length;
+            collectedCountElement.textContent = collectedSongs.length;
+        }
+        
+        // 渲染表格
+        function renderTable() {
+            songsTableBody.innerHTML = '';
+            
+            // 应用筛选和搜索
+            applyFilters();
+            
+            // 计算分页
+            const totalSongs = filteredSongs.length;
+            const totalPages = Math.ceil(totalSongs / songsPerPage);
+            const startIndex = (currentPage - 1) * songsPerPage;
+            const endIndex = Math.min(startIndex + songsPerPage, totalSongs);
+            const currentPageSongs = filteredSongs.slice(startIndex, endIndex);
+            
+            // 显示/隐藏空状态
+            if (totalSongs === 0) {
+                songsTableBody.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                songsTableBody.style.display = 'table-row-group';
+                emptyState.style.display = 'none';
+            }
+            
+            // 渲染当前页的歌曲
+            currentPageSongs.forEach((song, index) => {
+                const row = document.createElement('tr');
+                row.className = 'song__row';
+                
+                // 如果是当前播放的歌曲，添加高亮
+                if (currentSong && song.id === currentSong.id && isPlaying) {
+                    row.classList.add('song__row--playing');
+                }
+                
+                row.setAttribute('data-id', song.id);
+                row.setAttribute('data-category', song.category);
+                
+                const isCollected = isSongCollected(song.id);
+                const isPlayingNow = currentSong && song.id === currentSong.id && isPlaying;
+                
+                row.innerHTML = `
+                    <td class="song__number">${String(startIndex + index + 1).padStart(2, '0')}</td>
+                    <td>
+                        <div class="song__name">
+                            <img src="${song.img}" alt="${song.name}" class="song__name-img" data-id="${song.id}">
+                            <div class="song__name-content">
+                                <span class="song__name-text" data-id="${song.id}">${song.name}</span>
+                                <span class="song__artist">${song.artist}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="song__album">${song.album}</td>
+                    <td class="song__duration">${song.duration}</td>
+                    <td class="song__actions">
+                        <button class="song__action-btn song__play-btn ${isPlayingNow ? 'song__play-btn--playing' : ''}" 
+                                data-id="${song.id}">
+                            <i class="fa ${isPlayingNow ? 'fa-pause' : 'fa-play'}"></i>
+                        </button>
+                        <button class="song__action-btn song__collect-btn ${isCollected ? 'song__collect-btn--collected' : ''}" 
+                                data-id="${song.id}">
+                            <i class="fa ${isCollected ? 'fa-heart' : 'fa-heart-o'}"></i>
+                        </button>
+                    </td>
+                `;
+                
+                songsTableBody.appendChild(row);
+            });
+            
+            // 更新分页
+            updatePagination(totalSongs, totalPages);
+            
+            // 绑定行事件
+            bindRowEvents();
+        }
+        
+        // 应用筛选和搜索
+        function applyFilters() {
+            filteredSongs = window.songsData.filter(song => {
+                // 应用分类筛选
+                if (currentFilter !== 'all' && song.category !== currentFilter) {
+                    return false;
+                }
+                
+                // 应用搜索筛选
+                if (currentSearch && !song.name.toLowerCase().includes(currentSearch) && 
+                    !song.album.toLowerCase().includes(currentSearch)) {
+                    return false;
+                }
+                
+                return true;
+            });
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 筛选按钮事件
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.getAttribute('data-filter');
+                    currentPage = 1;
+                    renderTable();
+                });
+            });
+            
+            // 搜索框事件
+            searchBox.addEventListener('input', () => {
+                currentSearch = searchBox.value.toLowerCase().trim();
+                currentPage = 1;
+                renderTable();
+            });
+            
+            // 分页按钮事件
+            prevPageBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                    scrollToTop();
+                }
+            });
+            
+            nextPageBtn.addEventListener('click', () => {
+                const totalPages = Math.ceil(filteredSongs.length / songsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderTable();
+                    scrollToTop();
+                }
+            });
+            
+            // 播放器控制事件
+            bindPlayerEvents();
+        }
+        
+        // 绑定播放器控制事件
+        function bindPlayerEvents() {
+            if (playBtn) {
+                playBtn.addEventListener('click', () => {
+                    if (!audioPlayer || !currentSong) {
+                        showToast('请先选择一首歌曲', 'info');
+                        return;
+                    }
+                    
+                    if (audioPlayer.paused) {
+                        audioPlayer.play();
+                    } else {
+                        audioPlayer.pause();
+                    }
+                });
+            }
+            
+            if (prevBtn) prevBtn.addEventListener('click', playPrevSong);
+            if (nextBtn) nextBtn.addEventListener('click', playNextSong);
+            
+            if (progressBar) {
+                progressBar.addEventListener('click', (e) => {
+                    if (!audioPlayer) return;
+                    
+                    const rect = progressBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    audioPlayer.currentTime = percent * audioPlayer.duration;
+                });
+            }
+            
+            if (volumeBar) {
+                volumeBar.addEventListener('click', (e) => {
+                    if (!audioPlayer) return;
+                    
+                    const rect = volumeBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    setVolume(percent);
+                });
+            }
+            
+            if (volumeBtn) volumeBtn.addEventListener('click', toggleMute);
+        }
+        
+        // 绑定行事件
+        function bindRowEvents() {
+            // 播放按钮事件
+            document.querySelectorAll('.song__play-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const songId = this.getAttribute('data-id');
+                    playSong(songId);
+                });
+            });
+            
+            // 收藏按钮事件
+            document.querySelectorAll('.song__collect-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const songId = this.getAttribute('data-id');
+                    toggleCollect(songId, this);
+                });
+            });
+            
+            // 歌曲名称点击播放
+            document.querySelectorAll('.song__name-text').forEach(el => {
+                el.addEventListener('click', function() {
+                    const songId = this.getAttribute('data-id');
+                    playSong(songId);
+                });
+            });
+            
+            // 专辑封面点击播放
+            document.querySelectorAll('.song__name-img').forEach(img => {
+                img.addEventListener('click', function() {
+                    const songId = this.getAttribute('data-id');
+                    playSong(songId);
+                });
+            });
+        }
+        
+        // 滚动到顶部
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 分页函数
+        function updatePagination(totalSongs, totalPages) {
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
+            
+            pageNumbers.innerHTML = '';
+            
+            if (totalPages > 0) {
+                let startPage = Math.max(1, currentPage - 2);
+                let endPage = Math.min(totalPages, currentPage + 2);
+                
+                if (endPage - startPage < 4) {
+                    if (startPage === 1) {
+                        endPage = Math.min(totalPages, 5);
+                    } else {
+                        startPage = Math.max(1, endPage - 4);
+                    }
+                }
+                
+                if (startPage > 1) {
+                    addPageNumber(1);
+                    if (startPage > 2) {
+                        addEllipsis();
+                    }
+                }
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    addPageNumber(i);
+                }
+                
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        addEllipsis();
+                    }
+                    addPageNumber(totalPages);
+                }
+            }
+        }
+        
+        function addPageNumber(page) {
+            const pageSpan = document.createElement('span');
+            pageSpan.className = 'pagination__page';
+            if (page === currentPage) {
+                pageSpan.classList.add('pagination__page--active');
+            }
+            pageSpan.textContent = page;
+            pageSpan.setAttribute('data-page', page);
+            
+            pageSpan.addEventListener('click', () => {
+                currentPage = page;
+                renderTable();
+                scrollToTop();
+            });
+            
+            pageNumbers.appendChild(pageSpan);
+        }
+        
+        function addEllipsis() {
+            const ellipsis = document.createElement('span');
+            ellipsis.className = 'pagination__ellipsis';
+            ellipsis.textContent = '...';
+            pageNumbers.appendChild(ellipsis);
+        }
+        
+        // 更新播放状态UI
+        function updatePlayingUI() {
+            // 移除所有播放状态样式
+            document.querySelectorAll('.song__row--playing').forEach(row => {
+                row.classList.remove('song__row--playing');
+            });
+            
+            // 更新播放按钮
+            document.querySelectorAll('.song__play-btn').forEach(btn => {
+                const songId = btn.getAttribute('data-id');
+                const icon = btn.querySelector('i');
+                
+                if (currentSong && songId === currentSong.id && isPlaying) {
+                    btn.classList.add('song__play-btn--playing');
+                    icon.className = 'fa fa-pause';
+                    btn.closest('.song__row').classList.add('song__row--playing');
+                } else {
+                    btn.classList.remove('song__play-btn--playing');
+                    icon.className = 'fa fa-play';
+                }
+            });
+        }
+        
+        // ========== 收藏功能 ==========
+        
+        function getCollectedSongs() {
+            try {
+                return JSON.parse(localStorage.getItem('collectedSongs') || '[]');
+            } catch (error) {
+                console.error('读取收藏数据失败:', error);
+                return [];
+            }
+        }
+        
+        function saveCollectedSongs(collectedSongs) {
+            try {
+                localStorage.setItem('collectedSongs', JSON.stringify(collectedSongs));
+            } catch (error) {
+                console.error('保存收藏数据失败:', error);
+            }
+        }
+        
+        function isSongCollected(songId) {
+            const collectedSongs = getCollectedSongs();
+            return collectedSongs.includes(songId);
+        }
+        
+        function toggleCollect(songId, button) {
+            let collectedSongs = getCollectedSongs();
+            const icon = button.querySelector('i');
+            
+            if (isSongCollected(songId)) {
+                // 取消收藏
+                collectedSongs = collectedSongs.filter(id => id !== songId);
+                button.classList.remove('song__collect-btn--collected');
+                icon.classList.remove('fa-heart');
+                icon.classList.add('fa-heart-o');
+                
+                showToast('已取消收藏', 'info');
+            } else {
+                // 收藏
+                if (!collectedSongs.includes(songId)) {
+                    collectedSongs.push(songId);
+                }
+                button.classList.add('song__collect-btn--collected');
+                icon.classList.remove('fa-heart-o');
+                icon.classList.add('fa-heart');
+                
+                showToast('❤️ 收藏成功！', 'success');
+            }
+            
+            saveCollectedSongs(collectedSongs);
+            updateStats();
+        }
+        
+        // ========== 播放状态管理 ==========
+        
+        // 保存播放状态
+        function savePlaybackState() {
+            if (!currentSong || !audioPlayer) return;
+            
+            const state = {
+                currentSong: currentSong,
+                isPlaying: isPlaying,
+                currentTime: audioPlayer.currentTime,
+                volume: audioPlayer.volume,
+                timestamp: Date.now()
+            };
+            
+            try {
+                localStorage.setItem('jayChouPlayerState', JSON.stringify(state));
+            } catch (error) {
+                console.error('保存播放状态失败:', error);
+            }
+        }
+        
+        // 恢复播放状态
+        function restorePlaybackState() {
+            try {
+                const savedState = JSON.parse(localStorage.getItem('jayChouPlayerState') || '{}');
+                
+                // 检查状态是否过期（1小时内）
+                if (savedState.currentSong && Date.now() - (savedState.timestamp || 0) < 3600000) {
+                    const song = savedState.currentSong;
+                    
+                    if (audioPlayer && song.url) {
+                        // 设置音频源
+                        audioPlayer.src = song.url;
+                        audioPlayer.currentTime = savedState.currentTime || 0;
+                        audioPlayer.volume = savedState.volume || 0.7;
+                        
+                        // 更新状态
+                        currentSong = song;
+                        isPlaying = savedState.isPlaying || false;
+                        
+                        // 更新UI
+                        updatePlayerUI(song);
+                        
+                        // 显示播放器
+                        showPlayer();
+                        
+                        // 如果是播放状态，尝试播放
+                        if (savedState.isPlaying) {
+                            setTimeout(() => {
+                                audioPlayer.play().catch(error => {
+                                    console.log('自动播放被阻止:', error);
+                                });
+                            }, 500);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('恢复播放状态失败:', error);
+            }
+        }
+        
+        // ========== 工具函数 ==========
+        
+        // 设置音量
+        function setVolume(volume) {
+            if (!audioPlayer) return;
+            
+            volume = Math.max(0, Math.min(1, volume));
+            audioPlayer.volume = volume;
+            updateVolumeDisplay();
+            savePlaybackState();
+        }
+        
+        // 更新音量显示
+        function updateVolumeDisplay() {
+            if (!audioPlayer) return;
+            
+            if (volumeFill) volumeFill.style.width = `${audioPlayer.volume * 100}%`;
+            if (volumeDot) volumeDot.style.left = `${audioPlayer.volume * 100}%`;
+            
+            if (volumeIcon) {
+                if (audioPlayer.volume === 0) {
+                    volumeIcon.className = 'fa fa-volume-off';
+                } else if (audioPlayer.volume < 0.5) {
+                    volumeIcon.className = 'fa fa-volume-down';
+                } else {
+                    volumeIcon.className = 'fa fa-volume-up';
+                }
+            }
+        }
+        
+        // 静音/取消静音
+        function toggleMute() {
+            if (!audioPlayer) return;
+            
+            if (audioPlayer.volume > 0) {
+                audioPlayer.dataset.previousVolume = audioPlayer.volume;
+                audioPlayer.volume = 0;
+            } else {
+                audioPlayer.volume = parseFloat(audioPlayer.dataset.previousVolume || '0.7');
+            }
+            updateVolumeDisplay();
+            savePlaybackState();
+        }
+        
+        // 显示提示
+        function showToast(message, type = 'info') {
+            // 移除已有的toast
+            const existingToasts = document.querySelectorAll('.toast-message');
+            existingToasts.forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            
+            const colors = {
+                info: '#2196F3',
+                success: '#4CAF50',
+                warning: '#FF9800',
+                error: '#f44336'
+            };
+            
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background-color: ${colors[type] || colors.info};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                font-size: 14px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                font-weight: 500;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // ========== 页面加载初始化 ==========
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('歌曲列表页面加载完成');
+            init();
+            
+            // 页面可见性变化时保存状态
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    savePlaybackState();
+                }
+            });
+            
+            // 监听收藏变化
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'collectedSongs') {
+                    updateStats();
+                    renderTable();
+                }
+                
+                // 监听播放状态变化（从其他页面）
+                if (e.key === 'jayChouPlayerState') {
+                    try {
+                        const newState = JSON.parse(e.newValue || '{}');
+                        if (newState.currentSong && newState.currentSong.id !== currentSong?.id) {
+                            // 其他页面播放了新歌曲，更新当前页面
+                            restorePlaybackState();
+                        }
+                    } catch (error) {
+                        console.error('处理播放状态更新失败:', error);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

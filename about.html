@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于周杰伦 - Jay Chou Music.c Hub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <!-- 引入歌曲数据 -->
+    <script src="js/songs-data.js"></script>
+    <style>
+        /* 关于页面特有样式 */
+        :root {
+            --primary-red: #e53e3e;
+            --primary-dark: #1a1a1a;
+            --primary-light: #f8f9fa;
+            --gradient-red: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            --gradient-gold: linear-gradient(135deg, #ffd700 0%, #ff9900 100%);
+            --shadow: 0 8px 30px rgba(0,0,0,0.12);
+            --shadow-hover: 0 15px 35px rgba(229, 62, 62, 0.15);
+        }
+        
+        /* 关于页面主样式 */
+        .main--about {
+            padding: 2rem 0 4rem;
+        }
+        
+        /* 个人简介区域 - 重点优化 */
+        .about__intro {
+            margin-bottom: 4rem;
+            position: relative;
+        }
+        
+        .about__intro-content {
+            display: flex;
+            gap: 3rem;
+            align-items: flex-start;
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .about__intro-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-red);
+        }
+        
+        .about__intro-img {
+            flex: 0 0 280px;
+            position: relative;
+        }
+        
+        .about__profile-img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+            border: 4px solid white;
+            outline: 2px solid var(--primary-red);
+        }
+        
+        .about__profile-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(229, 62, 62, 0.2);
+        }
+        
+        .about__intro-text {
+            flex: 1;
+        }
+        
+        .about__intro-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .about__intro-title::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-red);
+        }
+        
+        .about__intro-paragraph {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+        
+        .about__intro-highlight {
+            display: inline-block;
+            background: linear-gradient(120deg, rgba(229, 62, 62, 0.1) 0%, rgba(229, 62, 62, 0.05) 100%);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+        
+        /* 基本信息卡片 */
+        .about__basic-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(229, 62, 62, 0.05) 0%, rgba(229, 62, 62, 0.02) 100%);
+            border-radius: 12px;
+        }
+        
+        .about__info-item {
+            text-align: center;
+            padding: 1rem;
+        }
+        
+        .about__info-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .about__info-value {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        /* 生涯时间线 */
+        .about__timeline {
+            margin: 4rem 0;
+            position: relative;
+        }
+        
+        .about__timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gradient-red);
+            transform: translateX(-50%);
+        }
+        
+        .about__timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+            width: 45%;
+        }
+        
+        .about__timeline-item:nth-child(odd) {
+            left: 0;
+            text-align: right;
+            padding-right: 60px;
+        }
+        
+        .about__timeline-item:nth-child(even) {
+            left: 55%;
+            padding-left: 60px;
+        }
+        
+        .about__timeline-year {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        .about__timeline-year::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--gradient-red);
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .about__timeline-item:nth-child(odd) .about__timeline-year::before {
+            right: -30px;
+        }
+        
+        .about__timeline-item:nth-child(even) .about__timeline-year::before {
+            left: -30px;
+        }
+        
+        .about__timeline-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-red);
+        }
+        
+        .about__timeline-item:nth-child(even) .about__timeline-content {
+            border-left: none;
+            border-right: 4px solid var(--primary-red);
+        }
+        
+        .about__timeline-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .about__timeline-text {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* 成就展示 */
+        .about__achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .about__achievement-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+        
+        .about__achievement-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-red);
+        }
+        
+        .about__achievement-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-red);
+        }
+        
+        .about__achievement-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1.5rem auto;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .about__achievement-content {
+            padding: 0 1.5rem 1.5rem;
+            text-align: center;
+        }
+        
+        .about__achievement-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .about__achievement-text {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* 奖杯展示 */
+        .about__awards-showcase {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .about__awards-showcase::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-red);
+        }
+        
+        .about__awards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .about__award-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .about__award-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .about__award-icon {
+            font-size: 2.5rem;
+            color: #ffd700;
+            margin-bottom: 1rem;
+        }
+        
+        .about__award-count {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .about__award-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .about__award-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* 专辑网格 - 调整为6个 */
+        .about__albums-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .about__album-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        
+        .about__album-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .about__album-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-red);
+            z-index: 2;
+        }
+        
+        .about__album-cover {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .about__album-card:hover .about__album-cover {
+            transform: scale(1.05);
+        }
+        
+        .about__album-info {
+            padding: 1.5rem;
+        }
+        
+        .about__album-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .about__album-year {
+            color: var(--primary-red);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .about__album-desc {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        /* 影响力指标 */
+        .about__impact-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+        
+        .about__metric-item {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .about__metric-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-red);
+        }
+        
+        .about__metric-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-red);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .about__metric-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* 名言引用 */
+        .about__quote {
+            background: linear-gradient(135deg, rgba(229, 62, 62, 0.1) 0%, rgba(229, 62, 62, 0.05) 100%);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin: 3rem 0;
+            position: relative;
+            border-left: 5px solid var(--primary-red);
+        }
+        
+        .about__quote-text {
+            font-size: 1.4rem;
+            font-style: italic;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .about__quote-author {
+            text-align: right;
+            color: var(--primary-red);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        /* 社会影响 - 调整为6个 */
+        .about__impact {
+            margin-top: 4rem;
+        }
+        
+        /* 专辑播放按钮样式 */
+        .album__play-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(229, 62, 62, 0.9);
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            z-index: 3;
+            border: 2px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .about__album-card:hover .album__play-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .album__play-btn:hover {
+            background: #e53e3e;
+            transform: scale(1.1);
+        }
+        
+        /* 全局播放器样式 */
+        .global-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            color: white;
+            padding: 12px 0;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.5);
+            z-index: 1000;
+            border-top: 3px solid var(--primary-red);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .global-player.active {
+            transform: translateY(0);
+        }
+        
+        .player__container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            height: 70px;
+        }
+        
+        .player__info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .player__album {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .player__album.playing {
+            animation: albumRotate 10s linear infinite;
+        }
+        
+        @keyframes albumRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .player__song-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .player__song-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 2px;
+            color: white;
+        }
+        
+        .player__song-artist {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .player__controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .player__btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .player__btn:hover {
+            background: rgba(229, 62, 62, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .player__btn--play {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-red);
+        }
+        
+        .player__btn--play:hover {
+            background: var(--gradient-red);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(229, 62, 62, 0.4);
+        }
+        
+        .player__progress {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .player__time {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            font-family: 'Courier New', monospace;
+            min-width: 45px;
+        }
+        
+        .player__progress-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+            transition: height 0.2s ease;
+        }
+        
+        .player__progress-bar:hover {
+            height: 6px;
+        }
+        
+        .player__progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: var(--gradient-red);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .player__progress-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        
+        .player__progress-bar:hover .player__progress-dot {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        
+        .player__volume {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex: 1;
+            min-width: 150px;
+            justify-content: flex-end;
+        }
+        
+        .player__volume-bar {
+            width: 80px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+            transition: height 0.2s ease;
+        }
+        
+        .player__volume-bar:hover {
+            height: 6px;
+        }
+        
+        .player__volume-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            width: 70%;
+        }
+        
+        .player__volume-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .player__volume-bar:hover .player__volume-dot {
+            opacity: 1;
+        }
+        
+        /* Toast动画 */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 1024px) {
+            .about__intro-content {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            
+            .about__intro-img {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+            
+            .about__profile-img {
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .about__intro-content {
+                padding: 1.5rem;
+            }
+            
+            .about__intro-title {
+                font-size: 1.8rem;
+            }
+            
+            .about__timeline::before {
+                left: 30px;
+            }
+            
+            .about__timeline-item {
+                width: 100%;
+                left: 0 !important;
+                padding-left: 60px !important;
+                padding-right: 0 !important;
+                text-align: left !important;
+            }
+            
+            .about__timeline-item:nth-child(odd) .about__timeline-year::before,
+            .about__timeline-item:nth-child(even) .about__timeline-year::before {
+                left: -30px !important;
+                right: auto !important;
+            }
+            
+            .about__timeline-item:nth-child(even) .about__timeline-content {
+                border-left: 4px solid var(--primary-red);
+                border-right: none;
+            }
+            
+            .about__achievements-grid,
+            .about__albums-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .about__awards-showcase {
+                padding: 1.5rem;
+            }
+            
+            .about__impact-metrics {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            
+            /* 播放器响应式 */
+            .player__container {
+                flex-wrap: wrap;
+                height: auto;
+                gap: 1rem;
+                padding: 10px 0;
+            }
+            
+            .player__info,
+            .player__controls,
+            .player__progress,
+            .player__volume {
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+            
+            .player__info {
+                justify-content: flex-start;
+            }
+            
+            .player__volume {
+                justify-content: center;
+            }
+            
+            .global-player {
+                padding: 0;
+            }
+            
+            .global-player.active {
+                height: auto;
+                min-height: 150px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .about__impact-metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            .about__awards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .about__basic-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .album__play-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="container">
+            <div class="header__logo">
+                <h1 style="font-family: 'Ma Shan Zheng', cursive;">周杰伦<span> Music Hub</span></h1>
+            </div>
+            <nav class="nav nav--pc">
+                <ul class="nav__list">
+                    <li class="nav__item"><a href="index.html" class="nav__link">首页</a></li>
+                    <li class="nav__item"><a href="list.html" class="nav__link">歌曲列表</a></li>
+                    <li class="nav__item"><a href="collect.html" class="nav__link">我的收藏</a></li>
+                    <li class="nav__item"><a href="about.html" class="nav__link nav__link--active">关于周杰伦</a></li>
+                    <li class="nav__item"><a href="concert.html" class="nav__link">近期演唱会</a></li>
+                </ul>
+            </nav>
+            <div class="header__search">
+                <input type="search" placeholder="搜索歌曲/专辑..." class="search__input" id="searchInput">
+                <button class="search__btn" id="searchBtn"><i class="fa fa-search"></i></button>
+            </div>
+            <button class="nav__hamburger" id="hamburgerBtn">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        <nav class="nav nav--mobile" id="mobileNav">
+            <ul class="nav__list">
+                <li class="nav__item"><a href="index.html" class="nav__link">首页</a></li>
+                <li class="nav__item"><a href="list.html" class="nav__link">歌曲列表</a></li>
+                <li class="nav__item"><a href="collect.html" class="nav__link">我的收藏</a></li>
+                <li class="nav__item"><a href="about.html" class="nav__link nav__link--active">关于周杰伦</a></li>
+                    <li class="nav__item"><a href="concert.html" class="nav__link">近期演唱会</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main main--about">
+        <div class="container">
+            <!-- 个人简介区域 -->
+            <section class="about__intro">
+                <h2 class="section__title">个人简介 <i class="fa fa-user text-red"></i></h2>
+                <div class="about__intro-content">
+                    <div class="about__intro-img">
+                        <img src="img/placeholder-profile.jpg" alt="周杰伦" class="about__profile-img">
+                    </div>
+                    <div class="about__intro-text">
+                        <h3 class="about__intro-title">周杰伦（Jay Chou）</h3>
+                        <p class="about__intro-paragraph">
+                            周杰伦（<span class="about__intro-highlight">Jay Chou</span>），1979年1月18日出生于台湾省新北市，华语流行乐男歌手、音乐人、演员、导演、编剧、监制、商人。2000年，发行首张个人专辑《<span class="about__intro-highlight">Jay</span>》正式出道，凭借独特的音乐风格（融合中国风、R&B、嘻哈等）迅速走红，被誉为<span class="about__intro-highlight">"亚洲流行音乐天王"</span>。
+                        </p>
+                        <p class="about__intro-paragraph">
+                            截至2024年，他已发行15张个人专辑，创作并演唱了<span class="about__intro-highlight">《七里香》《晴天》《青花瓷》《双截棍》</span>等数百首经典歌曲，多次获得金曲奖、MTV音乐奖等国际奖项，成为<span class="about__intro-highlight">华语乐坛最具影响力的艺人之一</span>。
+                        </p>
+                        <p class="about__intro-paragraph">
+                            除音乐领域外，周杰伦还涉足影视圈，自导自演<span class="about__intro-highlight">《不能说的秘密》《天台爱情》</span>等电影，参演<span class="about__intro-highlight">《头文字D》《满城尽带黄金甲》</span>等作品，展现多方面才华。其开创的<span class="about__intro-highlight">"中国风"</span>音乐风格，成功将传统中国文化与现代流行音乐相结合，影响了一代人的音乐审美。
+                        </p>
+                        
+                        <!-- 基本信息 -->
+                        <div class="about__basic-info">
+                            <div class="about__info-item">
+                                <div class="about__info-label">出生日期</div>
+                                <div class="about__info-value">1979年1月18日</div>
+                            </div>
+                            <div class="about__info-item">
+                                <div class="about__info-label">出道时间</div>
+                                <div class="about__info-value">2000年</div>
+                            </div>
+                            <div class="about__info-item">
+                                <div class="about__info-label">专辑数量</div>
+                                <div class="about__info-value">15张</div>
+                            </div>
+                            <div class="about__info-item">
+                                <div class="about__info-label">代表风格</div>
+                                <div class="about__info-value">中国风、R&B、嘻哈</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 影响力指标 -->
+            <div class="about__impact-metrics">
+                <div class="about__metric-item">
+                    <div class="about__metric-number">25+</div>
+                    <div class="about__metric-label">音乐生涯年</div>
+                </div>
+                <div class="about__metric-item">
+                    <div class="about__metric-number">500+</div>
+                    <div class="about__metric-label">原创作品</div>
+                </div>
+                <div class="about__metric-item">
+                    <div class="about__metric-number">15</div>
+                    <div class="about__metric-label">金曲奖项</div>
+                </div>
+                <div class="about__metric-item">
+                    <div class="about__metric-number">8亿+</div>
+                    <div class="about__metric-label">全球粉丝</div>
+                </div>
+            </div>
+
+            <!-- 生涯时间线 -->
+            <section class="about__timeline">
+                <h2 class="section__title">音乐生涯里程碑 <i class="fa fa-history text-red"></i></h2>
+                <div class="about__timeline-content">
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">1997</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">出道前夕</h3>
+                            <p class="about__timeline-text">参加选秀节目《超级新人王》获得亚军，被吴宗宪发掘进入阿尔发音乐。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2000</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">首张专辑《Jay》</h3>
+                            <p class="about__timeline-text">发行首张个人专辑，获得台湾金曲奖最佳流行音乐演唱专辑奖，正式开启华语乐坛新时代。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2003</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">《叶惠美》与时代周刊</h3>
+                            <p class="about__timeline-text">登上美国《时代周刊》亚洲版封面，成为首位登上该杂志的亚洲男歌手。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2004</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">亚洲巡演开启</h3>
+                            <p class="about__timeline-text">举办首场世界巡回演唱会"THE ONE"，足迹遍布亚洲各大城市，奠定演唱会票房保证地位。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2007</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">导演处女作</h3>
+                            <p class="about__timeline-text">自编自导自演电影《不能说的秘密》，获得金马奖最佳原创电影歌曲奖。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2011</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">好莱坞突破</h3>
+                            <p class="about__timeline-text">主演好莱坞电影《青蜂侠》，成为首位在好莱坞担任主要角色的华人歌手。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2016</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">数字音乐时代</h3>
+                            <p class="about__timeline-text">单曲《告白气球》在各大音乐平台突破10亿播放量，创下数字音乐时代新纪录。</p>
+                        </div>
+                    </div>
+                    <div class="about__timeline-item">
+                        <div class="about__timeline-year">2022</div>
+                        <div class="about__timeline-content">
+                            <h3 class="about__timeline-title">《最伟大的作品》</h3>
+                            <p class="about__timeline-text">发行第十五张专辑，首日销售额突破1.5亿元，再次刷新华语音乐销售纪录。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 音乐成就 -->
+            <section class="about__achievements">
+                <h2 class="section__title">音乐成就 <i class="fa fa-trophy text-gold"></i></h2>
+                <div class="about__achievements-grid">
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-award"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">金曲奖荣誉</h3>
+                            <p class="about__achievement-text">累计获得15座台湾金曲奖，包括"最佳国语专辑""最佳作曲人""最佳国语男歌手"等重要奖项，是金曲奖历史上获奖最多的歌手之一。</p>
+                        </div>
+                    </div>
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-globe"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">国际影响力</h3>
+                            <p class="about__achievement-text">多次登上美国《时代周刊》封面，成为首位获得"世界音乐大奖中国区最畅销艺人"的华语歌手，作品在全球华语圈拥有广泛影响力。</p>
+                        </div>
+                    </div>
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-music"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">音乐风格创新</h3>
+                            <p class="about__achievement-text">开创"中国风"音乐先河，将古典乐器（古筝、二胡、琵琶）与现代流行音乐结合，代表作《青花瓷》《东风破》《发如雪》等成为华语音乐经典。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 奖杯荣誉展示 -->
+            <section class="about__awards-showcase">
+                <h2 class="section__title">荣誉殿堂 <i class="fa fa-trophy text-gold"></i></h2>
+                <div class="about__awards-grid">
+                    <div class="about__award-item">
+                        <div class="about__award-icon">
+                            <i class="fa fa-trophy"></i>
+                        </div>
+                        <div class="about__award-count">15</div>
+                        <h4 class="about__award-name">金曲奖</h4>
+                        <p class="about__award-desc">台湾金曲奖历史获奖最多艺人之一</p>
+                    </div>
+                    <div class="about__award-item">
+                        <div class="about__award-icon">
+                            <i class="fa fa-globe"></i>
+                        </div>
+                        <div class="about__award-count">4</div>
+                        <h4 class="about__award-name">世界音乐大奖</h4>
+                        <p class="about__award-desc">全球最高销量华人歌手</p>
+                    </div>
+                    <div class="about__award-item">
+                        <div class="about__award-icon">
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <div class="about__award-count">8</div>
+                        <h4 class="about__award-name">劲歌金曲奖</h4>
+                        <p class="about__award-desc">香港十大劲歌金曲最受欢迎男歌手</p>
+                    </div>
+                    <div class="about__award-item">
+                        <div class="about__award-icon">
+                            <i class="fa fa-chart-line"></i>
+                        </div>
+                        <div class="about__award-count">20+</div>
+                        <h4 class="about__award-name">销量冠军</h4>
+                        <p class="about__award-desc">20多张专辑获得年度销量冠军</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 经典语录 -->
+            <section class="about__quote">
+                <p class="about__quote-text">"音乐是我的生命，创作是我的呼吸。我希望通过我的音乐，让世界听到华语音乐的声音，让年轻一代爱上我们的文化。"</p>
+                <p class="about__quote-author">—— 周杰伦</p>
+            </section>
+
+            <!-- 代表专辑 - 增加到6个 -->
+            <section class="about__albums">
+                <h2 class="section__title">经典专辑 <i class="fa fa-compact-disc text-red"></i></h2>
+                <div class="about__albums-grid">
+                    <!-- 原有4个专辑 -->
+                    <div class="about__album-card">
+                        <img src="img/placeholder-album.jpg" alt="七里香" class="about__album-cover">
+                        <button class="album__play-btn" data-song-id="1">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <div class="about__album-info">
+                            <h3 class="about__album-name">七里香</h3>
+                            <div class="about__album-year">2004年</div>
+                            <p class="about__album-desc">专辑同名主打歌《七里香》成为华语乐坛标志性作品，融合清新校园风与中国风，全球销量突破300万张。</p>
+                        </div>
+                    </div>
+                    <div class="about__album-card">
+                        <img src="img/placeholder-album.jpg" alt="叶惠美" class="about__album-cover">
+                        <button class="album__play-btn" data-song-id="2">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <div class="about__album-info">
+                            <h3 class="about__album-name">叶惠美</h3>
+                            <div class="about__album-year">2003年</div>
+                            <p class="about__album-desc">以母亲名字命名，收录《晴天》《以父之名》等经典歌曲，其中《晴天》长期霸占各大音乐平台播放榜前列。</p>
+                        </div>
+                    </div>
+                    <div class="about__album-card">
+                        <img src="img/placeholder-album.jpg" alt="我很忙" class="about__album-cover">
+                        <button class="album__play-btn" data-song-id="3">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <div class="about__album-info">
+                            <h3 class="about__album-name">我很忙</h3>
+                            <div class="about__album-year">2007年</div>
+                            <p class="about__album-desc">收录《青花瓷》《牛仔很忙》等歌曲，其中《青花瓷》歌词蕴含传统文化元素，成为华语乐坛"中国风"代表作。</p>
+                        </div>
+                    </div>
+                    <div class="about__album-card">
+                        <img src="img/placeholder-album.jpg" alt="最伟大的作品" class="about__album-cover">
+                        <button class="album__play-btn" data-song-id="4">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <div class="about__album-info">
+                            <h3 class="about__album-name">最伟大的作品</h3>
+                            <div class="about__album-year">2022年</div>
+                            <p class="about__album-desc">同名主打歌融合古典与流行，MV致敬多位艺术家，展现音乐与艺术的跨界融合。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 新增2个专辑 -->
+                    <div class="about__album-card">
+                        <img src="img/placeholder-album.jpg" alt="范特西" class="about__album-cover">
+                        <button class="album__play-btn" data-song-id="5">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <div class="about__album-info">
+                            <h3 class="about__album-name">范特西</h3>
+                            <div class="about__album-year">2001年</div>
+                            <p class="about__album-desc">第二张专辑，收录《双截棍》《简单爱》《爱在西元前》等经典，奠定周杰伦在华语乐坛的地位。</p>
+                        </div>
+                    </div>
+                    <div class="about__album-card">
+                        <img src="img/placeholder-album.jpg" alt="十一月的萧邦" class="about__album-cover">
+                        <button class="album__play-btn" data-song-id="6">
+                            <i class="fa fa-play"></i>
+                        </button>
+                        <div class="about__album-info">
+                            <h3 class="about__album-name">十一月的萧邦</h3>
+                            <div class="about__album-year">2005年</div>
+                            <p class="about__album-desc">第六张专辑，收录《夜曲》《发如雪》《珊瑚海》等经典，展现了周杰伦的音乐诗人气质。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 社会影响 - 增加到6个 -->
+            <section class="about__impact">
+                <h2 class="section__title">社会影响力 <i class="fa fa-users text-red"></i></h2>
+                <div class="about__achievements-grid">
+                    <!-- 原有4个 -->
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-graduation-cap"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">文化传播</h3>
+                            <p class="about__achievement-text">作品被收录进中小学音乐教材，《青花瓷》歌词成为高考语文试题，推动传统文化复兴。</p>
+                        </div>
+                    </div>
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-heart"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">慈善公益</h3>
+                            <p class="about__achievement-text">累计捐款超过2亿元，设立"周杰伦慈善基金会"，长期支持教育、医疗等公益事业。</p>
+                        </div>
+                    </div>
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-lightbulb-o"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">产业影响</h3>
+                            <p class="about__achievement-text">开创数字音乐付费模式，推动华语音乐产业升级，培养扶持众多音乐新人。</p>
+                        </div>
+                    </div>
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-globe"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">国际交流</h3>
+                            <p class="about__achievement-text">作为"中法文化交流大使"，推动东西方文化交流，作品被翻译成多国语言传播。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 新增2个 -->
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-flag"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">文化自信</h3>
+                            <p class="about__achievement-text">通过音乐向世界展示中国文化自信，鼓励年轻人传承和发扬中华优秀传统文化。</p>
+                        </div>
+                    </div>
+                    <div class="about__achievement-card">
+                        <div class="about__achievement-icon">
+                            <i class="fa fa-handshake-o"></i>
+                        </div>
+                        <div class="about__achievement-content">
+                            <h3 class="about__achievement-title">青年榜样</h3>
+                            <p class="about__achievement-text">成为一代年轻人的精神偶像，激励无数人坚持梦想，勇于创新和追求卓越。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="footer__links">
+                    <a href="index.html" class="footer__link">首页</a>
+                    <a href="about.html" class="footer__link">关于周杰伦</a>
+                    <a href="concert.html" class="footer__link">近期演唱会</a>
+                    <a href="#" class="footer__link">版权声明</a>
+                </div>
+                <div class="footer__social">
+                    <a href="#" class="footer__social-icon"><i class="fa fa-weibo"></i></a>
+                    <a href="#" class="footer__social-icon"><i class="fa fa-wechat"></i></a>
+                    <a href="#" class="footer__social-icon"><i class="fa fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p class="footer__text">© 2024 Jay Chou Music Hub | 前端课程项目 </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 全局播放器 -->
+    <div class="global-player" id="globalPlayer">
+        <div class="container player__container">
+            <!-- 歌曲信息 -->
+            <div class="player__info">
+                <img src="img/placeholder-album.jpg" alt="专辑封面" class="player__album" id="playerAlbum">
+                <div class="player__song-details">
+                    <div class="player__song-name" id="playerSongName">未选择歌曲</div>
+                    <div class="player__song-artist" id="playerSongArtist">周杰伦</div>
+                </div>
+            </div>
+            
+            <!-- 播放控制 -->
+            <div class="player__controls">
+                <button class="player__btn player__btn--prev" id="prevBtn">
+                    <i class="fa fa-step-backward"></i>
+                </button>
+                <button class="player__btn player__btn--play" id="playBtn">
+                    <i class="fa fa-play" id="playIcon"></i>
+                </button>
+                <button class="player__btn player__btn--next" id="nextBtn">
+                    <i class="fa fa-step-forward"></i>
+                </button>
+            </div>
+            
+            <!-- 进度条 -->
+            <div class="player__progress">
+                <span class="player__time" id="currentTime">00:00</span>
+                <div class="player__progress-bar" id="progressBar">
+                    <div class="player__progress-fill" id="progressFill"></div>
+                    <div class="player__progress-dot" id="progressDot"></div>
+                </div>
+                <span class="player__time" id="totalTime">00:00</span>
+            </div>
+            
+            <!-- 音量控制 -->
+            <div class="player__volume">
+                <button class="player__btn player__btn--volume" id="volumeBtn">
+                    <i class="fa fa-volume-up" id="volumeIcon"></i>
+                </button>
+                <div class="player__volume-bar" id="volumeBar">
+                    <div class="player__volume-fill" id="volumeFill"></div>
+                    <div class="player__volume-dot" id="volumeDot"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频元素 -->
+    <audio id="globalAudioPlayer" preload="metadata" style="display: none;">
+        您的浏览器不支持音频元素。
+    </audio>
+
+    <script src="js/main.js"></script>
+    <script>
+        // ========== 页面状态和变量 ==========
+        
+        // 音频播放器状态
+        let currentSong = null;
+        let isPlaying = false;
+        
+        // DOM元素
+        const albumPlayBtns = document.querySelectorAll('.album__play-btn');
+        
+        // 播放器DOM元素
+        const globalPlayer = document.getElementById('globalPlayer');
+        const playerAlbum = document.getElementById('playerAlbum');
+        const playerSongName = document.getElementById('playerSongName');
+        const playerSongArtist = document.getElementById('playerSongArtist');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentTimeElement = document.getElementById('currentTime');
+        const totalTimeElement = document.getElementById('totalTime');
+        const progressFill = document.getElementById('progressFill');
+        const progressBar = document.getElementById('progressBar');
+        const progressDot = document.getElementById('progressDot');
+        const volumeBtn = document.getElementById('volumeBtn');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const volumeBar = document.getElementById('volumeBar');
+        const volumeFill = document.getElementById('volumeFill');
+        const volumeDot = document.getElementById('volumeDot');
+        const audioPlayer = document.getElementById('globalAudioPlayer');
+        
+        // ========== 初始化函数 ==========
+        
+        function init() {
+            // 绑定事件
+            setupEventListeners();
+            
+            // 初始化音频播放器
+            initAudioPlayer();
+            
+            // 恢复播放状态
+            restorePlaybackState();
+            
+            console.log('关于页面初始化完成');
+        }
+        
+        // ========== 音频播放器功能 ==========
+        
+        function initAudioPlayer() {
+            if (!audioPlayer) return;
+            
+            // 设置音频事件监听
+            audioPlayer.addEventListener('timeupdate', updateProgress);
+            audioPlayer.addEventListener('loadedmetadata', updateTotalTime);
+            audioPlayer.addEventListener('ended', playNextSong);
+            audioPlayer.addEventListener('play', onAudioPlay);
+            audioPlayer.addEventListener('pause', onAudioPause);
+            audioPlayer.addEventListener('error', onAudioError);
+            
+            // 绑定播放器控制事件
+            bindPlayerEvents();
+        }
+        
+        // 播放歌曲
+        function playSong(songId) {
+            const song = window.songsData.find(s => s.id === songId);
+            if (!song) {
+                // 如果没有找到歌曲，使用默认歌曲
+                const defaultSongs = getDefaultSongs();
+                const defaultSong = defaultSongs.find(s => s.id === songId) || defaultSongs[0];
+                if (!defaultSong) {
+                    showToast('歌曲不存在', 'error');
+                    return;
+                }
+                song = defaultSong;
+            }
+            
+            if (!audioPlayer) return;
+            
+            // 如果正在播放同一首歌，切换播放状态
+            if (currentSong && currentSong.id === song.id) {
+                if (isPlaying) {
+                    audioPlayer.pause();
+                } else {
+                    audioPlayer.play();
+                }
+                return;
+            }
+            
+            // 播放新歌曲
+            currentSong = song;
+            audioPlayer.src = song.url;
+            audioPlayer.currentTime = 0;
+            
+            // 显示播放器
+            showPlayer();
+            
+            // 更新UI
+            updatePlayerUI(song);
+            
+            // 播放音频
+            audioPlayer.play().then(() => {
+                // 保存播放状态
+                savePlaybackState();
+                
+                showToast(`🎵 正在播放: ${song.name}`, 'success');
+            }).catch(error => {
+                console.error('播放失败:', error);
+                showToast('播放失败，请检查音频文件', 'error');
+            });
+        }
+        
+        // 更新播放器UI
+        function updatePlayerUI(song) {
+            if (playerAlbum) playerAlbum.src = song.img;
+            if (playerSongName) playerSongName.textContent = song.name;
+            if (playerSongArtist) playerSongArtist.textContent = `${song.artist} - ${song.album}`;
+            if (playIcon) playIcon.className = 'fa fa-pause';
+            
+            // 专辑封面旋转
+            if (playerAlbum) playerAlbum.classList.add('playing');
+            
+            // 更新专辑按钮状态
+            updateAlbumButtons();
+        }
+        
+        // 显示播放器
+        function showPlayer() {
+            if (globalPlayer) {
+                globalPlayer.classList.add('active');
+            }
+        }
+        
+        // 音频开始播放
+        function onAudioPlay() {
+            isPlaying = true;
+            if (playIcon) playIcon.className = 'fa fa-pause';
+            
+            // 更新专辑按钮状态
+            updateAlbumButtons();
+        }
+        
+        // 音频暂停
+        function onAudioPause() {
+            isPlaying = false;
+            if (playIcon) playIcon.className = 'fa fa-play';
+            
+            if (playerAlbum) playerAlbum.classList.remove('playing');
+            
+            // 更新专辑按钮状态
+            updateAlbumButtons();
+        }
+        
+        // 更新播放进度
+        function updateProgress() {
+            if (!audioPlayer) return;
+            
+            if (currentTimeElement) {
+                const currentTime = audioPlayer.currentTime;
+                const minutes = Math.floor(currentTime / 60);
+                const seconds = Math.floor(currentTime % 60);
+                currentTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            if (progressFill && !isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+                const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                
+                if (progressDot) {
+                    progressDot.style.left = `${percent}%`;
+                }
+            }
+        }
+        
+        // 更新总时长
+        function updateTotalTime() {
+            if (!audioPlayer || !totalTimeElement) return;
+            
+            if (!isNaN(audioPlayer.duration)) {
+                const minutes = Math.floor(audioPlayer.duration / 60);
+                const seconds = Math.floor(audioPlayer.duration % 60);
+                totalTimeElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // 播放下一首
+        function playNextSong() {
+            if (!currentSong) return;
+            
+            // 简单实现：播放下一首歌曲（按ID顺序）
+            const currentIndex = window.songsData ? window.songsData.findIndex(s => s.id === currentSong.id) : -1;
+            if (currentIndex === -1) {
+                const defaultSongs = getDefaultSongs();
+                const currentIndexDefault = defaultSongs.findIndex(s => s.id === currentSong.id);
+                const nextIndex = (currentIndexDefault + 1) % defaultSongs.length;
+                const nextSong = defaultSongs[nextIndex];
+                
+                if (nextSong) {
+                    playSong(nextSong.id);
+                }
+                return;
+            }
+            
+            const nextIndex = (currentIndex + 1) % window.songsData.length;
+            const nextSong = window.songsData[nextIndex];
+            
+            if (nextSong) {
+                playSong(nextSong.id);
+            }
+        }
+        
+        // 播放上一首
+        function playPrevSong() {
+            if (!currentSong) return;
+            
+            const currentIndex = window.songsData ? window.songsData.findIndex(s => s.id === currentSong.id) : -1;
+            if (currentIndex === -1) {
+                const defaultSongs = getDefaultSongs();
+                const currentIndexDefault = defaultSongs.findIndex(s => s.id === currentSong.id);
+                const prevIndex = (currentIndexDefault - 1 + defaultSongs.length) % defaultSongs.length;
+                const prevSong = defaultSongs[prevIndex];
+                
+                if (prevSong) {
+                    playSong(prevSong.id);
+                }
+                return;
+            }
+            
+            const prevIndex = (currentIndex - 1 + window.songsData.length) % window.songsData.length;
+            const prevSong = window.songsData[prevIndex];
+            
+            if (prevSong) {
+                playSong(prevSong.id);
+            }
+        }
+        
+        // 音频错误处理
+        function onAudioError(event) {
+            console.error('音频播放错误:', event);
+            showToast('音频播放出错，请检查文件路径', 'error');
+        }
+        
+        // 绑定播放器控制事件
+        function bindPlayerEvents() {
+            if (playBtn) {
+                playBtn.addEventListener('click', () => {
+                    if (!audioPlayer || !currentSong) {
+                        showToast('请先选择一首歌曲', 'info');
+                        return;
+                    }
+                    
+                    if (audioPlayer.paused) {
+                        audioPlayer.play();
+                    } else {
+                        audioPlayer.pause();
+                    }
+                });
+            }
+            
+            if (prevBtn) prevBtn.addEventListener('click', playPrevSong);
+            if (nextBtn) nextBtn.addEventListener('click', playNextSong);
+            
+            if (progressBar) {
+                progressBar.addEventListener('click', (e) => {
+                    if (!audioPlayer) return;
+                    
+                    const rect = progressBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    audioPlayer.currentTime = percent * audioPlayer.duration;
+                });
+            }
+            
+            if (volumeBar) {
+                volumeBar.addEventListener('click', (e) => {
+                    if (!audioPlayer) return;
+                    
+                    const rect = volumeBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    setVolume(percent);
+                });
+            }
+            
+            if (volumeBtn) volumeBtn.addEventListener('click', toggleMute);
+        }
+        
+        // ========== 页面功能 ==========
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 专辑播放按钮事件
+            albumPlayBtns.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const songId = this.getAttribute('data-song-id');
+                    playSong(songId);
+                });
+            });
+            
+            // 专辑卡片点击事件（点击封面播放）
+            document.querySelectorAll('.about__album-cover').forEach(img => {
+                img.addEventListener('click', function() {
+                    const card = this.closest('.about__album-card');
+                    const playBtn = card.querySelector('.album__play-btn');
+                    const songId = playBtn.getAttribute('data-song-id');
+                    playSong(songId);
+                });
+            });
+        }
+        
+        // 更新专辑按钮状态
+        function updateAlbumButtons() {
+            albumPlayBtns.forEach(btn => {
+                const songId = btn.getAttribute('data-song-id');
+                const icon = btn.querySelector('i');
+                
+                if (currentSong && songId === currentSong.id) {
+                    if (isPlaying) {
+                        icon.className = 'fa fa-pause';
+                        btn.style.background = '#c53030';
+                    } else {
+                        icon.className = 'fa fa-play';
+                        btn.style.background = 'rgba(229, 62, 62, 0.9)';
+                    }
+                } else {
+                    icon.className = 'fa fa-play';
+                    btn.style.background = 'rgba(229, 62, 62, 0.9)';
+                }
+            });
+        }
+        
+        // ========== 播放状态管理 ==========
+        
+        // 保存播放状态
+        function savePlaybackState() {
+            if (!currentSong || !audioPlayer) return;
+            
+            const state = {
+                currentSong: currentSong,
+                isPlaying: isPlaying,
+                currentTime: audioPlayer.currentTime,
+                volume: audioPlayer.volume,
+                timestamp: Date.now()
+            };
+            
+            try {
+                localStorage.setItem('jayChouPlayerState', JSON.stringify(state));
+            } catch (error) {
+                console.error('保存播放状态失败:', error);
+            }
+        }
+        
+        // 恢复播放状态
+        function restorePlaybackState() {
+            try {
+                const savedState = JSON.parse(localStorage.getItem('jayChouPlayerState') || '{}');
+                
+                // 检查状态是否过期（1小时内）
+                if (savedState.currentSong && Date.now() - (savedState.timestamp || 0) < 3600000) {
+                    const song = savedState.currentSong;
+                    
+                    if (audioPlayer && song.url) {
+                        // 设置音频源
+                        audioPlayer.src = song.url;
+                        audioPlayer.currentTime = savedState.currentTime || 0;
+                        audioPlayer.volume = savedState.volume || 0.7;
+                        
+                        // 更新状态
+                        currentSong = song;
+                        isPlaying = savedState.isPlaying || false;
+                        
+                        // 更新UI
+                        updatePlayerUI(song);
+                        
+                        // 显示播放器
+                        if (savedState.isPlaying) {
+                            showPlayer();
+                        }
+                        
+                        // 如果是播放状态，尝试播放
+                        if (savedState.isPlaying) {
+                            setTimeout(() => {
+                                audioPlayer.play().catch(error => {
+                                    console.log('自动播放被阻止:', error);
+                                });
+                            }, 500);
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('恢复播放状态失败:', error);
+            }
+        }
+        
+        // ========== 工具函数 ==========
+        
+        // 设置音量
+        function setVolume(volume) {
+            if (!audioPlayer) return;
+            
+            volume = Math.max(0, Math.min(1, volume));
+            audioPlayer.volume = volume;
+            updateVolumeDisplay();
+            savePlaybackState();
+        }
+        
+        // 更新音量显示
+        function updateVolumeDisplay() {
+            if (!audioPlayer) return;
+            
+            if (volumeFill) volumeFill.style.width = `${audioPlayer.volume * 100}%`;
+            if (volumeDot) volumeDot.style.left = `${audioPlayer.volume * 100}%`;
+            
+            if (volumeIcon) {
+                if (audioPlayer.volume === 0) {
+                    volumeIcon.className = 'fa fa-volume-off';
+                } else if (audioPlayer.volume < 0.5) {
+                    volumeIcon.className = 'fa fa-volume-down';
+                } else {
+                    volumeIcon.className = 'fa fa-volume-up';
+                }
+            }
+        }
+        
+        // 静音/取消静音
+        function toggleMute() {
+            if (!audioPlayer) return;
+            
+            if (audioPlayer.volume > 0) {
+                audioPlayer.dataset.previousVolume = audioPlayer.volume;
+                audioPlayer.volume = 0;
+            } else {
+                audioPlayer.volume = parseFloat(audioPlayer.dataset.previousVolume || '0.7');
+            }
+            updateVolumeDisplay();
+            savePlaybackState();
+        }
+        
+        // 获取默认歌曲数据
+        function getDefaultSongs() {
+            return [
+                {
+                    id: "1",
+                    name: "七里香",
+                    album: "七里香 (2004)",
+                    img: "img/placeholder-album.jpg",
+                    artist: "周杰伦",
+                    url: "songs/qilixiang.mp3",
+                    duration: "04:39"
+                },
+                {
+                    id: "2",
+                    name: "晴天",
+                    album: "叶惠美 (2003)",
+                    img: "img/placeholder-album.jpg",
+                    artist: "周杰伦",
+                    url: "songs/qingtian.mp3",
+                    duration: "04:29"
+                },
+                {
+                    id: "3",
+                    name: "青花瓷",
+                    album: "我很忙 (2007)",
+                    img: "img/placeholder-album.jpg",
+                    artist: "周杰伦",
+                    url: "songs/qinghuaci.mp3",
+                    duration: "03:59"
+                },
+                {
+                    id: "4",
+                    name: "最伟大的作品",
+                    album: "最伟大的作品 (2022)",
+                    img: "img/placeholder-album.jpg",
+                    artist: "周杰伦",
+                    url: "songs/zuweidadezuopin.mp3",
+                    duration: "04:04"
+                },
+                {
+                    id: "5",
+                    name: "双截棍",
+                    album: "范特西 (2001)",
+                    img: "img/placeholder-album.jpg",
+                    artist: "周杰伦",
+                    url: "songs/shuangjiegun.mp3",
+                    duration: "03:24"
+                },
+                {
+                    id: "6",
+                    name: "夜曲",
+                    album: "十一月的萧邦 (2005)",
+                    img: "img/placeholder-album.jpg",
+                    artist: "周杰伦",
+                    url: "songs/yequ.mp3",
+                    duration: "04:19"
+                }
+            ];
+        }
+        
+        // 显示提示
+        function showToast(message, type = 'info') {
+            // 移除已有的toast
+            const existingToasts = document.querySelectorAll('.toast-message');
+            existingToasts.forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            
+            const colors = {
+                info: '#2196F3',
+                success: '#4CAF50',
+                warning: '#FF9800',
+                error: '#f44336'
+            };
+            
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background-color: ${colors[type] || colors.info};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                font-size: 14px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                font-weight: 500;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // ========== 页面加载初始化 ==========
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('关于页面加载完成');
+            
+            // 初始化
+            init();
+            
+            // 页面可见性变化时保存状态
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    savePlaybackState();
+                }
+            });
+            
+            // 监听播放状态变化（从其他页面）
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'jayChouPlayerState') {
+                    try {
+                        const newState = JSON.parse(e.newValue || '{}');
+                        if (newState.currentSong && newState.currentSong.id !== currentSong?.id) {
+                            // 其他页面播放了新歌曲，更新当前页面
+                            restorePlaybackState();
+                        }
+                    } catch (error) {
+                        console.error('处理播放状态更新失败:', error);
+                    }
+                }
+            });
+            
+            // 添加浮动音乐元素
+            createFloatingMusicNotes();
+            
+            // 添加时间线动画效果
+            const timelineItems = document.querySelectorAll('.about__timeline-item');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateX(0)';
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            });
+            
+            // 设置初始状态和动画
+            timelineItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                
+                if (index % 2 === 0) {
+                    item.style.transform = 'translateX(-50px)';
+                } else {
+                    item.style.transform = 'translateX(50px)';
+                }
+                
+                observer.observe(item);
+            });
+        });
+        
+        // 创建浮动音乐符号
+        function createFloatingMusicNotes() {
+            const container = document.querySelector('.main--about');
+            const notes = ['♪', '♫', '♬', '♪', '♫'];
+            
+            for (let i = 0; i < 10; i++) {
+                const note = document.createElement('div');
+                note.className = 'floating-note';
+                note.textContent = notes[i % notes.length];
+                note.style.cssText = `
+                    position: fixed;
+                    font-size: ${1.5 + Math.random() * 1.5}rem;
+                    color: rgba(229, 62, 62, ${0.1 + Math.random() * 0.1});
+                    z-index: -1;
+                    pointer-events: none;
+                    animation: floatAround ${15 + Math.random() * 10}s linear infinite;
+                    animation-delay: ${Math.random() * 5}s;
+                    left: ${Math.random() * 100}vw;
+                    top: ${100 + Math.random() * 100}vh;
+                `;
+                
+                document.body.appendChild(note);
+            }
+            
+            // 添加浮动动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes floatAround {
+                    0% {
+                        transform: translateY(0) rotate(0deg);
+                        opacity: 0;
+                    }
+                    10% {
+                        opacity: 0.3;
+                    }
+                    90% {
+                        opacity: 0.3;
+                    }
+                    100% {
+                        transform: translateY(-100vh) rotate(360deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    </script>
+</body>
+</html>
